@@ -3,58 +3,90 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="ETHIOPIA SMART NATIONS X - One Nation, Smart Nation, Global Impact">
 <title>ETHIOPIA SMART NATIONS X</title>
 <style>
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #07152e;
-  color: white;
-  text-align: center;
-}
-header {
-  padding: 55px 15px;
-  background: linear-gradient(135deg,#06152f,#0753a5);
-}
-h1 { color: #ffd34e; font-size: 32px; }
-h2 { font-size: 23px; }
-p { line-height: 1.7; }
-main { padding: 30px 18px; }
-.download {
-  display: inline-block;
-  background: #e9b93e;
-  color: #07152e;
-  padding: 15px 25px;
-  border-radius: 9px;
-  text-decoration: none;
-  font-weight: bold;
-}
-footer {
-  padding: 25px;
-  color: #b9c8df;
-}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#07152e;color:#fff;text-align:center}
+header{padding:55px 18px;background:linear-gradient(135deg,#06152f,#0753a5)}
+h1{color:#ffd34e;font-size:clamp(30px,7vw,48px);margin:10px}
+h2{font-size:25px}
+p{line-height:1.8}
+.languages{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:18px}
+.languages button{padding:11px 16px;border:1px solid #e9b93e;border-radius:8px;background:#10294b;color:white;font-weight:bold}
+.languages button.active{background:#e9b93e;color:#07152e}
+main{max-width:850px;margin:auto;padding:30px 20px 60px}
+.download{display:inline-block;background:#e9b93e;color:#07152e;padding:15px 25px;border-radius:9px;text-decoration:none;font-weight:bold;margin-top:15px}
+footer{padding:25px;color:#b9c8df;background:#050f22}
 </style>
 </head>
 <body>
 <header>
-  <h1>ETHIOPIA</h1>
-  <h2>SMART NATIONS X</h2>
-  <p>One Nation • Smart Nation • Global Impact</p>
+<h1>ETHIOPIA</h1>
+<h2>SMART NATIONS X</h2>
+<p id="tagline">One Nation • Smart Nation • Global Impact</p>
 </header>
+<nav class="languages" aria-label="Choose language">
+<button id="btn-om" onclick="setLanguage('om')">Afaan Oromoo</button>
+<button id="btn-am" onclick="setLanguage('am')">አማርኛ</button>
+<button id="btn-en" onclick="setLanguage('en')">English</button>
+</nav>
 <main>
-  <h2>Welcome to ETHIOPIA SMART NATIONS X</h2>
-  <p>
-    A digital innovation platform connecting Ethiopia,
-    Africa and the world through technology.
-  </p>
-  <p><b>Android Application</b></p>
-  <p>Our official application download will be available here.</p>
-  <a class="download" href="#" onclick="alert('APK will be available soon.'); return false;">
-    APK COMING SOON
-  </a>
+<h2 id="welcome">Welcome to ETHIOPIA SMART NATIONS X</h2>
+<p id="description">A digital innovation platform connecting Ethiopia, Africa and the world through technology.</p>
+<h3 id="appTitle">Android Application</h3>
+<p id="appDescription">Our official application download will be available here.</p>
+<a class="download" id="downloadButton" href="#" onclick="alert(messages[currentLanguage].coming);return false;">APK COMING SOON</a>
 </main>
-<footer>
-  © 2026 ETHIOPIA SMART NATIONS X
-</footer>
+<footer id="footer">© 2026 ETHIOPIA SMART NATIONS X</footer>
+<script>
+const messages={
+om:{
+tagline:"Tokkummaa Biyya • Biyya Dijitaalaa • Dhiibbaa Addunyaa",
+welcome:"Baga gara ETHIOPIA SMART NATIONS X dhuftan",
+description:"Waltajjii kalaqa dijitaalaa Itoophiyaa, Afrikaa fi addunyaa teeknooloojiidhaan wal qunnamsiisu.",
+appTitle:"Appilikeeshinii Android",
+appDescription:"Appilikeeshiniin keenya sirriin yeroo qophaa'u as irraa buufachuun ni danda'ama.",
+download:"APP-ICHI YEROO DHUFE NI BUUFA",
+coming:"Appilikeeshiniin Android yeroo ammaa hin maxxanfamne. Yeroo qophaa'u asitti ni argama.",
+footer:"© 2026 ETHIOPIA SMART NATIONS X"
+},
+am:{
+tagline:"አንድ ሀገር • ብልጥ ሀገር • ዓለም አቀፍ ተፅዕኖ",
+welcome:"ወደ ETHIOPIA SMART NATIONS X እንኳን በደህና መጡ",
+description:"ኢትዮጵያን፣ አፍሪካን እና ዓለምን በቴክኖሎጂ የሚያገናኝ የዲጂታል ፈጠራ መድረክ።",
+appTitle:"የአንድሮይድ መተግበሪያ",
+appDescription:"ኦፊሴላዊው መተግበሪያችን ሲዘጋጅ ከዚህ ማውረድ ይቻላል።",
+download:"መተግበሪያው በቅርቡ ይገኛል",
+coming:"የአንድሮይድ መተግበሪያው ገና አልተለቀቀም። ሲዘጋጅ እዚህ ይገኛል።",
+footer:"© 2026 ETHIOPIA SMART NATIONS X"
+},
+en:{
+tagline:"One Nation • Smart Nation • Global Impact",
+welcome:"Welcome to ETHIOPIA SMART NATIONS X",
+description:"A digital innovation platform connecting Ethiopia, Africa and the world through technology.",
+appTitle:"Android Application",
+appDescription:"Our official application will be available to download here when it is ready.",
+download:"APP COMING SOON",
+coming:"The Android application has not been released yet. It will be available here when ready.",
+footer:"© 2026 ETHIOPIA SMART NATIONS X"
+}
+};
+let currentLanguage="en";
+function setLanguage(lang){
+currentLanguage=lang;
+const m=messages[lang];
+document.documentElement.lang=lang==="om"?"om":lang;
+document.getElementById("tagline").textContent=m.tagline;
+document.getElementById("welcome").textContent=m.welcome;
+document.getElementById("description").textContent=m.description;
+document.getElementById("appTitle").textContent=m.appTitle;
+document.getElementById("appDescription").textContent=m.appDescription;
+document.getElementById("downloadButton").textContent=m.download;
+document.getElementById("footer").textContent=m.footer;
+["om","am","en"].forEach(x=>document.getElementById("btn-"+x).classList.toggle("active",x===lang));
+}
+setLanguage("om");
+</script>
 </body>
 </html>
