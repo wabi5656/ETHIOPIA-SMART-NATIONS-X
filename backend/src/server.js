@@ -90,6 +90,63 @@ app.get('/api/modules', (_req, res) => {
   ] });
 });
 
+
+const allowedModules = new Set(['business', 'employment', 'education', 'health', 'agriculture', 'government']);
+
+app.post('/api/requests', requireAuth, async (req, res) => {
+  const { moduleId, title, description } = req.body ?? {};
+  if (!allowedModules.has(moduleId) || typeof title !== 'string' || title.trim().length < 3 ||
+      title.length > 160 || typeof description !== 'string' || description.trim().length < 10 ||
+      description.length > 5000) {
+    return res.status(400).json({ error: 'Provide a valid module, title (3–160 characters), and description (10–5000 characters).' });
+  }
+  try {
+    const result = await pool.query(
+      'INSERT INTO service_requests (user_id, module_id, title, description) VALUES ($1, $2, $3, $4) RETURNING id, module_id, title, description, status, created_at',
+      [req.auth.sub, moduleId, title.trim(), description.trim()]
+    );
+    res.status(201).json({ request: result.rows[0] });
+  } catch {
+    res.status(500).json({ error: 'Unable to submit service request.' });
+  }
+});
+
+app.get('/api/requests', requireAuth, async (req, res) => {
+  try {
+    const isAdmin = req.auth.role === 'admin' || req.auth.role === 'moderator';
+    const result = isAdmin
+      ? await pool.query('SELECT r.id, r.user_id, u.name AS user_name, r.module_id, r.title, r.description, r.status, r.created_at, r.updated_at FROM service_requests r JOIN users u ON u.id = r.user_id ORDER BY r.created_at DESC LIMIT 200')
+      : await pool.query('SELECT id, module_id, title, description, status, created_at, updated_at FROM service_requests WHERE user_id = $1 ORDER BY created_at DESC LIMIT 100', [req.auth.sub]);
+    res.json({ requests: result.rows });
+  } catch {
+    res.status(500).json({ error: 'Unable to load service requests.' });
+  }
+});
+
+app.patch('/api/requests/:id/review', requireAuth, async (req, res) => {
+  if (req.auth.role !== 'admin' && req.auth.role !== 'moderator') {
+    return res.status(403).json({ error: 'Administrator permission required.' });
+  }
+  const { status } = req.body ?? {};
+  if (!['approved', 'rejected'].includes(status)) {
+    return res.status(400).json({ error: 'Status must be approved or rejected.' });
+  }
+  try {
+    const result = await pool.query(
+      "UPDATE service_requests SET status = $1, reviewed_by = $2, reviewed_at = now(), updated_at = now() WHERE id = $3 RETURNING id, module_id, title, status, reviewed_at",
+      [status, req.auth.sub, req.params.id]
+    );
+    if (!result.rowCount) return res.status(404).json({ error: 'Service request not found.' });
+    await pool.query(
+      'INSERT INTO audit_events (actor_user_id, event_type, details) VALUES ($1, $2, $3::jsonb)',
+      [req.auth.sub, 'service_request_reviewed', JSON.stringify({ requestId: req.params.id, status })]
+    );
+    res.json({ request: result.rows[0] });
+  } catch {
+    res.status(500).json({ error: 'Unable to review service request.' });
+  }
+});
+
 app.use((err, _req, res, _next) => {
   console.error('Unhandled API error:', err.message);
   res.status(500).json({ error: 'Unexpected server error.' });
