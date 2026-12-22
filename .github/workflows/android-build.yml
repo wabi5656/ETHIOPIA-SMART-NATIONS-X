@@ -70,6 +70,31 @@ jobs:
         working-directory: ${{ steps.project.outputs.project_dir }}
         run: gradle --no-daemon clean assembleDebug assembleRelease bundleRelease
 
+      - name: Inspect Android package and release signing configuration
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          REPORT="$GITHUB_WORKSPACE/android-validation-report.txt"
+          : > "$REPORT"
+          echo "Android project: $PWD" >> "$REPORT"
+          echo >> "$REPORT"
+          echo "Application and SDK configuration:" >> "$REPORT"
+          grep -nE 'applicationId|minSdk|targetSdk|compileSdk|versionCode|versionName' app/build.gradle.kts >> "$REPORT" || true
+          echo >> "$REPORT"
+          echo "Release signing configuration references (no secret values printed):" >> "$REPORT"
+          grep -nE 'signingConfigs|signingConfig|storeFile|storePassword|keyAlias|keyPassword|System\.getenv|providers\.environmentVariable' app/build.gradle.kts >> "$REPORT" || true
+          echo >> "$REPORT"
+          echo "APK package metadata:" >> "$REPORT"
+          AAPT="$(find "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/build-tools" -type f -name aapt 2>/dev/null | sort -V | tail -n 1)"
+          DEBUG_APK="app/build/outputs/apk/debug/app-debug.apk"
+          if [ -n "$AAPT" ] && [ -f "$DEBUG_APK" ]; then
+            "$AAPT" dump badging "$DEBUG_APK" | grep -E "^(package:|sdkVersion:|targetSdkVersion:|application-label:)" >> "$REPORT"
+          else
+            echo "aapt or debug APK unavailable; package metadata check skipped." >> "$REPORT"
+          fi
+          cat "$REPORT"
+
       - name: Report APK and AAB signing status
         working-directory: ${{ steps.project.outputs.project_dir }}
         shell: bash
