@@ -1,0 +1,57 @@
+name: Android APK Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ETHIOPIA-SMART-NATIONS-X-APK-BUILD-READY.zip"
+      - ".github/workflows/android-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Extract Android project
+        run: |
+          mkdir -p android-source
+          unzip -q ETHIOPIA-SMART-NATIONS-X-APK-BUILD-READY.zip -d android-source
+          echo "Extracted project files:"
+          find android-source -maxdepth 4 -type f | head -100
+
+      - name: Locate Gradle wrapper
+        id: gradle
+        run: |
+          WRAPPER="$(find android-source -type f -name gradlew -print -quit)"
+          if [ -z "$WRAPPER" ]; then
+            echo "No Gradle wrapper (gradlew) was found in the supplied ZIP."
+            echo "The archive may not contain a buildable Android/Gradle project."
+            exit 1
+          fi
+          PROJECT_DIR="$(dirname "$WRAPPER")"
+          echo "project_dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+          chmod +x "$WRAPPER"
+
+      - name: Build debug APK
+        working-directory: ${{ steps.gradle.outputs.project_dir }}
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Publish APK build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ETHIOPIA-SMART-NATIONS-X-debug-apk
+          path: |
+            **/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
