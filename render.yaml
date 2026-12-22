@@ -1,0 +1,37 @@
+# Render Blueprint for a zero-cost ESNX test deployment.
+# Free web services sleep after 15 minutes of inactivity.
+# Free Render Postgres expires after 30 days; do not store real student,
+# health, identity, or other sensitive data in this test environment.
+
+services:
+  - type: web
+    name: esnx-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: esnx-db
+          property: connectionString
+      - key: DATABASE_SSL
+        value: "false"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SUPER_ADMIN_EMAIL
+        value: haqaf24@gmail.com
+      - key: CORS_ORIGIN
+        value: https://wabi5656.github.io
+
+databases:
+  - name: esnx-db
+    databaseName: esnx
+    user: esnx
+    plan: free
+    region: frankfurt
