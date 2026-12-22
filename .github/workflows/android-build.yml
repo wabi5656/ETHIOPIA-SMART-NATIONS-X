@@ -60,31 +60,10 @@ jobs:
         working-directory: ${{ steps.project.outputs.project_dir }}
         run: gradle --no-daemon assembleDebug assembleRelease
 
-      - name: Sign release APK for testing
-        working-directory: ${{ steps.project.outputs.project_dir }}
-        shell: bash
-        run: |
-          RELEASE_APK="$(find . -path '*/build/outputs/apk/release/*-unsigned.apk' -print -quit)"
-          if [ -z "$RELEASE_APK" ]; then
-            echo "Unsigned release APK not found."
-            find . -path '*/build/outputs/apk/release/*.apk' -print
-            exit 1
-          fi
-          DEBUG_KEYSTORE="$HOME/.android/debug.keystore"
-          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner -print | sort -V | tail -n 1)"
-          if [ ! -f "$DEBUG_KEYSTORE" ] || [ -z "$APKSIGNER" ]; then
-            echo "Debug keystore or apksigner not found."
-            exit 1
-          fi
-          "$APKSIGNER" sign --ks "$DEBUG_KEYSTORE" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out app-release-test.apk "$RELEASE_APK"
-          "$APKSIGNER" verify app-release-test.apk
-
-      - name: Upload APK artifacts
+      - name: Upload installable debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: ETHIOPIA-SMART-NATIONS-X-android-apks
-          path: |
-            android-source/**/build/outputs/apk/debug/*.apk
-            android-source/**/app-release-test.apk
+          name: ETHIOPIA-SMART-NATIONS-X-debug-apk
+          path: android-source/**/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
