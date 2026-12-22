@@ -31,6 +31,7 @@ footer{padding:25px;color:#b9c8df;background:#050f22}
 .menu-card strong{display:block;color:#ffd34e;margin:8px 0}
 .menu-card small{color:#c5d4e9;line-height:1.5}
 .menu-card:focus,.menu-card:hover{outline:2px solid #ffd34e;background:#17385f}
+.menu-card.is-active{outline:3px solid #3ed0a0;background:#17436a;box-shadow:0 0 0 2px rgba(62,208,160,.18)}
 .menu-search{width:min(100%,360px);padding:12px;border-radius:8px;border:1px solid #789;background:#07152e;color:white}
 #moduleWorkspace{margin:16px auto;padding:16px;text-align:left;border:1px solid #31547c;border-radius:12px;background:#0b2040}#moduleWorkspace h3{color:#ffd34e;margin-top:0}#moduleNotice{margin:14px auto;padding:12px;border-radius:8px;background:#10294b;color:#eaf2ff;max-width:1050px}
 
@@ -306,9 +307,17 @@ function openServicePage(card){
  }
  actions.append(back);
  showModuleMessage(title+" — fuulli tajaajilaa banameera.");
- workspace.scrollIntoView({behavior:"smooth",block:"nearest"});
+ workspace.scrollIntoView({behavior:"smooth",block:"start"});
 }
-menuCards.forEach(card=>card.addEventListener("click",()=>openServicePage(card)));
+const mainMenu=document.getElementById("mainMenu");
+menuCards.forEach(card=>{card.setAttribute("aria-pressed","false");});
+mainMenu.addEventListener("click",event=>{
+ const card=event.target.closest(".menu-card");
+ if(!card||!mainMenu.contains(card))return;
+ event.preventDefault();
+ menuCards.forEach(item=>{const selected=item===card;item.classList.toggle("is-active",selected);item.setAttribute("aria-pressed",String(selected));});
+ openServicePage(card);
+});
 updateMenuCount();
 window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredPrompt=event;document.getElementById("installButton").hidden=false;});
 document.getElementById("installButton").addEventListener("click",async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById("installButton").hidden=true;});
