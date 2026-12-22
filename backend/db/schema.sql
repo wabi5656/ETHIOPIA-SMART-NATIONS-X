@@ -85,3 +85,19 @@ CREATE TABLE IF NOT EXISTS students (
 );
 CREATE INDEX IF NOT EXISTS students_name_idx ON students (full_name);
 CREATE INDEX IF NOT EXISTS students_institution_idx ON students (institution_id, grade, class_name);
+
+
+CREATE TABLE IF NOT EXISTS attendance_records (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  student_id UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  attendance_date DATE NOT NULL,
+  session VARCHAR(30) NOT NULL DEFAULT 'daily',
+  status VARCHAR(20) NOT NULL CHECK (status IN ('present','absent','late','excused')),
+  note VARCHAR(500),
+  recorded_by UUID REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (student_id, attendance_date, session)
+);
+CREATE INDEX IF NOT EXISTS attendance_date_status_idx ON attendance_records (attendance_date, status);
+CREATE INDEX IF NOT EXISTS attendance_student_date_idx ON attendance_records (student_id, attendance_date DESC);
