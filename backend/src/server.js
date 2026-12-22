@@ -81,11 +81,11 @@ app.get('/api/me', requireAuth, async (req, res) => {
 
 app.get('/api/modules', (_req, res) => {
   res.json({ modules: [
-    { id: 'business', name: 'Business & Marketplace', status: 'planned' },
-    { id: 'employment', name: 'Employment & Skills', status: 'planned' },
-    { id: 'education', name: 'Education', status: 'planned' },
+    { id: 'business', name: 'Business & Marketplace', status: 'api-foundation' },
+    { id: 'employment', name: 'Employment & Skills', status: 'api-foundation' },
+    { id: 'education', name: 'Education', status: 'api-foundation' },
     { id: 'health', name: 'Health Information', status: 'planned' },
-    { id: 'agriculture', name: 'Agriculture', status: 'planned' },
+    { id: 'agriculture', name: 'Agriculture', status: 'api-foundation' },
     { id: 'government', name: 'Digital Government', status: 'planned' }
   ] });
 });
