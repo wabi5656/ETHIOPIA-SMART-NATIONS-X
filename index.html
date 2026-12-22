@@ -280,7 +280,31 @@ function openServicePage(card){
  });
  const back=document.createElement("button");back.className="action";back.type="button";back.textContent="Gara menu deebi'i";
  back.addEventListener("click",()=>{document.getElementById("mainMenu").scrollIntoView({behavior:"smooth",block:"start"});});
- actions.append(request,back);
+ actions.append(request);
+ const lowerTitle=title.toLocaleLowerCase();
+ const isUems=/uems|barataa|baratto|barsiis|iskool|mana barumsaa|qorma|qabxii|tiraansk|dippiloom|paaspoortii barnootaa|maatii|guddist|amala barataa|attendance|argama|dhaabbilee|kutaalee|barnoota/.test(lowerTitle);
+ if(isUems){
+  const openAcademic=document.createElement("button");openAcademic.className="action";openAcademic.type="button";openAcademic.textContent="Bani: UEMS Academic Workspace";
+  openAcademic.addEventListener("click",()=>{
+   if(!esnxToken||!["admin","moderator","director"].includes(esnxRole)){document.getElementById("portal").scrollIntoView({behavior:"smooth",block:"start"});document.getElementById("portalStatus").textContent="UEMS Academic Workspace admin, moderator ykn director account fi backend online barbaada. Seeni; yoo mirgi hin jirre admin dhaabbataa qunnami.";return;}
+   document.getElementById("uemsAcademicPanel").hidden=false;document.getElementById("uemsAcademicPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  });actions.append(openAcademic);
+ }
+ if(/maatii|guddist|parent|guardian|karra maatii/.test(lowerTitle)){
+  const openParent=document.createElement("button");openParent.className="action";openParent.type="button";openParent.textContent="Bani: Parent / Guardian Portal";
+  openParent.addEventListener("click",()=>{
+   if(!esnxToken){document.getElementById("portal").scrollIntoView({behavior:"smooth",block:"start"});document.getElementById("portalStatus").textContent="Parent Portal fayyadamuuf seeni.";return;}
+   const panel=document.getElementById("parentPortalPanel");panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"start"});
+  });actions.append(openParent);
+ }
+ if(/amala barataa|conduct|barsiis|teacher/.test(lowerTitle)){
+  const openTeacher=document.createElement("button");openTeacher.className="action";openTeacher.type="button";openTeacher.textContent="Bani: Teacher Conduct Workspace";
+  openTeacher.addEventListener("click",()=>{
+   if(!esnxToken){document.getElementById("portal").scrollIntoView({behavior:"smooth",block:"start"});document.getElementById("portalStatus").textContent="Teacher workspace fayyadamuuf seeni.";return;}
+   const panel=document.getElementById("teacherConductPanel");panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"start"});
+  });actions.append(openTeacher);
+ }
+ actions.append(back);
  showModuleMessage(title+" — fuulli tajaajilaa banameera.");
  workspace.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
