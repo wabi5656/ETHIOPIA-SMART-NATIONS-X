@@ -58,12 +58,14 @@ jobs:
 
       - name: Build debug and release APKs
         working-directory: ${{ steps.project.outputs.project_dir }}
-        run: gradle --no-daemon assembleDebug assembleRelease
+        run: gradle --no-daemon assembleDebug assembleRelease bundleRelease
 
-      - name: Upload installable debug APK
+      - name: Upload Android APK and Google Play AAB build
         uses: actions/upload-artifact@v4
         with:
-          name: ETHIOPIA-SMART-NATIONS-X-debug-apk
-          path: android-source/**/build/outputs/apk/debug/*.apk
+          name: ETHIOPIA-SMART-NATIONS-X-android-builds
+          path: |
+            android-source/**/build/outputs/apk/debug/*.apk
+            android-source/**/build/outputs/bundle/release/*.aab
           if-no-files-found: error
           retention-days: 14
