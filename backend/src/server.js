@@ -100,6 +100,121 @@ app.get('/api/modules', (req, res) => {
   });
 });
 
+
+function requireUemsAdmin(req, res, next) {
+  if (!['admin', 'moderator'].includes(req.auth?.role)) {
+    return res.status(403).json({ error: 'UEMS administrator permission required.' });
+  }
+  next();
+}
+
+app.get('/api/uems/institutions', requireAuth, requireUemsAdmin, async (_req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT id, institution_code, name, region, city, institution_type, status, created_at FROM institutions ORDER BY name LIMIT 500'
+    );
+    res.json({ institutions: result.rows });
+  } catch {
+    res.status(500).json({ error: 'Unable to load institutions.' });
+  }
+});
+
+app.post('/api/uems/institutions', requireAuth, requireUemsAdmin, async (req, res) => {
+  const { code, name, region = null, city = null, type = 'school' } = req.body ?? {};
+  if (typeof code !== 'string' || !/^[A-Za-z0-9_-]{2,40}$/.test(code) ||
+      typeof name !== 'string' || name.trim().length < 2 || name.length > 180 ||
+      !['school', 'college', 'university', 'training_center', 'office'].includes(type) ||
+      (region !== null && (typeof region !== 'string' || region.length > 100)) ||
+      (city !== null && (typeof city !== 'string' || city.length > 100))) {
+    return res.status(400).json({ error: 'Provide a valid institution code, name, type, region and city.' });
+  }
+  try {
+    const result = await pool.query(
+      'INSERT INTO institutions (institution_code, name, region, city, institution_type) VALUES ($1,$2,$3,$4,$5) RETURNING id, institution_code, name, region, city, institution_type, status, created_at',
+      [code.trim(), name.trim(), region?.trim() || null, city?.trim() || null, type]
+    );
+    await pool.query(
+      'INSERT INTO audit_events (actor_user_id, event_type, details) VALUES ($1,$2,$3::jsonb)',
+      [req.auth.sub, 'uems_institution_created', JSON.stringify({ institutionId: result.rows[0].id, code })]
+    );
+    res.status(201).json({ institution: result.rows[0] });
+  } catch (error) {
+    if (error.code === '23505') return res.status(409).json({ error: 'Institution code already exists.' });
+    res.status(500).json({ error: 'Unable to create institution.' });
+  }
+});
+
+app.get('/api/uems/students', requireAuth, requireUemsAdmin, async (req, res) => {
+  const search = typeof req.query.search === 'string' ? req.query.search.trim().slice(0, 100) : '';
+  const institutionId = typeof req.query.institutionId === 'string' ? req.query.institutionId : null;
+  try {
+    const result = await pool.query(
+      `SELECT s.id, s.student_code, s.full_name, s.institution_id,
+              i.name AS institution_name, s.grade, s.class_name,
+              s.guardian_name, s.guardian_phone, s.status, s.created_at
+       FROM students s LEFT JOIN institutions i ON i.id = s.institution_id
+       WHERE ($1::text = '' OR s.full_name ILIKE '%' || $1 || '%' OR s.student_code ILIKE '%' || $1 || '%')
+         AND ($2::uuid IS NULL OR s.institution_id = $2)
+       ORDER BY s.created_at DESC LIMIT 500`,
+      [search, institutionId]
+    );
+    res.json({ students: result.rows, total: result.rowCount });
+  } catch {
+    res.status(500).json({ error: 'Unable to load student registry.' });
+  }
+});
+
+app.post('/api/uems/students', requireAuth, requireUemsAdmin, async (req, res) => {
+  const { studentCode, fullName, institutionId = null, grade = null, className = null, guardianName = null, guardianPhone = null } = req.body ?? {};
+  if (typeof studentCode !== 'string' || !/^[A-Za-z0-9_-]{2,40}$/.test(studentCode) ||
+      typeof fullName !== 'string' || fullName.trim().length < 2 || fullName.length > 180 ||
+      (institutionId !== null && (typeof institutionId !== 'string' || !/^[0-9a-f-]{36}$/i.test(institutionId))) ||
+      (grade !== null && (typeof grade !== 'string' || grade.length > 30)) ||
+      (className !== null && (typeof className !== 'string' || className.length > 80)) ||
+      (guardianName !== null && (typeof guardianName !== 'string' || guardianName.length > 160)) ||
+      (guardianPhone !== null && (typeof guardianPhone !== 'string' || guardianPhone.length > 40))) {
+    return res.status(400).json({ error: 'Provide valid student code, full name and optional school/class/guardian details.' });
+  }
+  try {
+    const result = await pool.query(
+      `INSERT INTO students (student_code, full_name, institution_id, grade, class_name, guardian_name, guardian_phone, created_by)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+       RETURNING id, student_code, full_name, institution_id, grade, class_name, guardian_name, guardian_phone, status, created_at`,
+      [studentCode.trim(), fullName.trim(), institutionId, grade?.trim() || null, className?.trim() || null, guardianName?.trim() || null, guardianPhone?.trim() || null, req.auth.sub]
+    );
+    await pool.query(
+      'INSERT INTO audit_events (actor_user_id, event_type, details) VALUES ($1,$2,$3::jsonb)',
+      [req.auth.sub, 'uems_student_created', JSON.stringify({ studentId: result.rows[0].id, studentCode })]
+    );
+    res.status(201).json({ student: result.rows[0] });
+  } catch (error) {
+    if (error.code === '23505') return res.status(409).json({ error: 'Student code already exists.' });
+    if (error.code === '23503') return res.status(400).json({ error: 'Selected institution does not exist.' });
+    res.status(500).json({ error: 'Unable to register student.' });
+  }
+});
+
+app.patch('/api/uems/students/:id/status', requireAuth, requireUemsAdmin, async (req, res) => {
+  const { status } = req.body ?? {};
+  if (!['active', 'transferred', 'graduated', 'inactive'].includes(status)) {
+    return res.status(400).json({ error: 'Unsupported student status.' });
+  }
+  try {
+    const result = await pool.query(
+      'UPDATE students SET status=$1, updated_at=now() WHERE id=$2 RETURNING id, student_code, full_name, status, updated_at',
+      [status, req.params.id]
+    );
+    if (!result.rowCount) return res.status(404).json({ error: 'Student not found.' });
+    await pool.query(
+      'INSERT INTO audit_events (actor_user_id, event_type, details) VALUES ($1,$2,$3::jsonb)',
+      [req.auth.sub, 'uems_student_status_changed', JSON.stringify({ studentId: req.params.id, status })]
+    );
+    res.json({ student: result.rows[0] });
+  } catch {
+    res.status(500).json({ error: 'Unable to update student status.' });
+  }
+});
+
 const allowedModules = new Set(['business', 'employment', 'education', 'health', 'agriculture', 'government']);
 
 app.post('/api/requests', requireAuth, async (req, res) => {
