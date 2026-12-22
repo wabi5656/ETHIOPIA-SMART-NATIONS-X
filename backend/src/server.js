@@ -215,6 +215,78 @@ app.patch('/api/uems/students/:id/status', requireAuth, requireUemsAdmin, async 
   }
 });
 
+
+app.post('/api/uems/attendance/bulk', requireAuth, requireUemsAdmin, async (req, res) => {
+  const { attendanceDate, session = 'daily', records } = req.body ?? {};
+  if (typeof attendanceDate !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(attendanceDate) ||
+      Number.isNaN(Date.parse(attendanceDate)) ||
+      typeof session !== 'string' || !/^[A-Za-z0-9_-]{2,30}$/.test(session) ||
+      !Array.isArray(records) || records.length < 1 || records.length > 300) {
+    return res.status(400).json({ error: 'Provide a valid date, session and 1–300 attendance records.' });
+  }
+  const allowedStatuses = new Set(['present', 'absent', 'late', 'excused']);
+  const seen = new Set();
+  for (const item of records) {
+    if (!item || typeof item.studentId !== 'string' || !/^[0-9a-f-]{36}$/i.test(item.studentId) ||
+        !allowedStatuses.has(item.status) ||
+        (item.note !== undefined && (typeof item.note !== 'string' || item.note.length > 500))) {
+      return res.status(400).json({ error: 'Each record needs a valid studentId, status and optional short note.' });
+    }
+    if (seen.has(item.studentId)) return res.status(400).json({ error: 'A student may appear only once in one attendance batch.' });
+    seen.add(item.studentId);
+  }
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const saved = [];
+    for (const item of records) {
+      const result = await client.query(
+        `INSERT INTO attendance_records (student_id, attendance_date, session, status, note, recorded_by)
+         VALUES ($1,$2,$3,$4,$5,$6)
+         ON CONFLICT (student_id, attendance_date, session)
+         DO UPDATE SET status=EXCLUDED.status, note=EXCLUDED.note, recorded_by=EXCLUDED.recorded_by, updated_at=now()
+         RETURNING id, student_id, attendance_date, session, status, note`,
+        [item.studentId, attendanceDate, session, item.status, item.note?.trim() || null, req.auth.sub]
+      );
+      saved.push(result.rows[0]);
+    }
+    await client.query(
+      'INSERT INTO audit_events (actor_user_id, event_type, details) VALUES ($1,$2,$3::jsonb)',
+      [req.auth.sub, 'uems_attendance_batch_saved', JSON.stringify({ attendanceDate, session, count: saved.length })]
+    );
+    await client.query('COMMIT');
+    res.status(201).json({ saved: saved.length, records: saved });
+  } catch (error) {
+    await client.query('ROLLBACK');
+    if (error.code === '23503') return res.status(400).json({ error: 'One or more student IDs do not exist.' });
+    res.status(500).json({ error: 'Unable to save attendance batch.' });
+  } finally {
+    client.release();
+  }
+});
+
+app.get('/api/uems/attendance', requireAuth, requireUemsAdmin, async (req, res) => {
+  const date = typeof req.query.date === 'string' ? req.query.date : null;
+  const institutionId = typeof req.query.institutionId === 'string' ? req.query.institutionId : null;
+  if (date && !/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) return res.status(400).json({ error: 'Date must use YYYY-MM-DD.' });
+  try {
+    const result = await pool.query(
+      `SELECT a.id, a.student_id, s.student_code, s.full_name, s.institution_id,
+              i.name AS institution_name, a.attendance_date, a.session, a.status, a.note
+       FROM attendance_records a
+       JOIN students s ON s.id=a.student_id
+       LEFT JOIN institutions i ON i.id=s.institution_id
+       WHERE ($1::date IS NULL OR a.attendance_date=$1)
+         AND ($2::uuid IS NULL OR s.institution_id=$2)
+       ORDER BY a.attendance_date DESC, s.full_name LIMIT 1000`,
+      [date, institutionId]
+    );
+    res.json({ records: result.rows, total: result.rowCount });
+  } catch {
+    res.status(500).json({ error: 'Unable to load attendance records.' });
+  }
+});
+
 const allowedModules = new Set(['business', 'employment', 'education', 'health', 'agriculture', 'government']);
 
 app.post('/api/requests', requireAuth, async (req, res) => {
