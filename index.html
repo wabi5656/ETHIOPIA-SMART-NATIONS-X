@@ -49,7 +49,34 @@ footer{padding:25px;color:#b9c8df;background:#050f22}
 <p class="note" id="installHelp">Computer: Chrome/Edge keessatti address bar keessaa Install app filadhu. Android: Chrome menu keessaa Install app ykn Add to Home screen filadhu.</p>
 <p class="note" id="statusNote">This installable web app currently provides the project landing page. Full backend services are not yet connected.</p>
 </main>
-<footer id="footer">© 2026 ETHIOPIA SMART NATIONS X</footer>
+
+<section id="portal" style="max-width:760px;margin:25px auto;padding:22px;background:#10294b;border:1px solid #31547c;border-radius:14px;text-align:left">
+<h2 style="color:#ffd34e">ESNX User Portal</h2>
+<p>Galmaa'i, seeni, tajaajila gaafadhu, gaaffii kee hordofi. Portal kun backend server online ta'een walqabsiifamuu qaba.</p>
+<label for="apiBase">Backend API URL</label>
+<input id="apiBase" type="url" placeholder="https://your-api-domain.example" style="width:100%;padding:12px;margin:8px 0 14px;border-radius:8px;border:1px solid #789;background:#07152e;color:white">
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<input id="fullName" placeholder="Maqaa guutuu" autocomplete="name" style="flex:1;min-width:150px;padding:12px;border-radius:8px">
+<input id="email" type="email" placeholder="Email" autocomplete="email" style="flex:1;min-width:150px;padding:12px;border-radius:8px">
+<input id="password" type="password" placeholder="Password (12+)" autocomplete="current-password" style="flex:1;min-width:150px;padding:12px;border-radius:8px">
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+<button class="action" id="registerBtn" type="button">Create account</button>
+<button class="action" id="loginBtn" type="button">Sign in</button>
+<button class="action" id="logoutBtn" type="button">Sign out</button>
+</div>
+<p id="portalStatus" role="status" aria-live="polite">Backend URL galchi; server hin deploy ta'in tajaajilli online hin hojjetu.</p>
+<div id="requestPanel" hidden>
+<h3>New service request</h3>
+<select id="moduleId" style="width:100%;padding:12px;margin:6px 0"><option value="business">Business & Marketplace</option><option value="employment">Employment & Skills</option><option value="education">Education</option><option value="health">Health Information</option><option value="agriculture">Agriculture</option><option value="government">Digital Government</option></select>
+<input id="requestTitle" placeholder="Mata-duree gaaffii" style="width:100%;padding:12px;margin:6px 0">
+<textarea id="requestDescription" placeholder="Ibsa gaaffii kee (jechoota 10 ol)" rows="4" style="width:100%;padding:12px;margin:6px 0"></textarea>
+<button class="action" id="submitRequest" type="button">Submit request</button>
+<button class="action" id="refreshRequests" type="button">Refresh requests</button>
+<div id="requestsList"></div>
+</div>
+</section>
+\n<footer id="footer">© 2026 ETHIOPIA SMART NATIONS X</footer>
 <script>
 const messages={
 om:{tagline:"Tokkummaa Biyya • Biyya Dijitaalaa • Dhiibbaa Addunyaa",welcome:"Baga gara ETHIOPIA SMART NATIONS X dhuftan",description:"Waltajjii kalaqa dijitaalaa Itoophiyaa, Afrikaa fi addunyaa teeknooloojiidhaan wal qunnamsiisu.",appTitle:"Appilikeeshinii Android",appDescription:"APK qorannoo Android asii buufachuu dandeessa.",download:"APK BUILD & DOWNLOAD",install:"Meeshaa kana irratti install godhi",help:"Computer: Chrome/Edge keessatti address bar keessaa Install app filadhu. Android: Chrome menu keessaa Install app ykn Add to Home screen filadhu.",status:"Appilikeeshiniin web kun yeroo ammaa fuula pirojektii qofa agarsiisa. Tajaajilli backend guutuun ammallee hin walqabanne.",footer:"© 2026 ETHIOPIA SMART NATIONS X"},
@@ -62,6 +89,23 @@ setLanguage("om");
 window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredPrompt=event;document.getElementById("installButton").hidden=false;});
 document.getElementById("installButton").addEventListener("click",async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById("installButton").hidden=true;});
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/ETHIOPIA-SMART-NATIONS-X/sw.js").catch(()=>{}));}
-</script>
+
+const apiBaseInput=document.getElementById("apiBase");
+apiBaseInput.value=localStorage.getItem("esnx_api_base")||"";
+let esnxToken=sessionStorage.getItem("esnx_token")||"";
+let esnxRole=sessionStorage.getItem("esnx_role")||"member";
+const portalStatus=document.getElementById("portalStatus");
+function apiBase(){const value=apiBaseInput.value.trim().replace(/\\/$/,"");if(!/^https:\\/\\//i.test(value))throw new Error("Backend URL HTTPS ta'uu qaba.");localStorage.setItem("esnx_api_base",value);return value;}
+async function api(path,method="GET",body=null){const headers={"Content-Type":"application/json"};if(esnxToken)headers.Authorization="Bearer "+esnxToken;const response=await fetch(apiBase()+path,{method,headers,body:body?JSON.stringify(body):undefined});const data=await response.json().catch(()=>({error:"Invalid server response"}));if(!response.ok)throw new Error(data.error||("HTTP "+response.status));return data;}
+function showPortal(){document.getElementById("requestPanel").hidden=!esnxToken;}
+async function auth(mode){try{const data=await api("/api/auth/"+mode,"POST",mode==="register"?{name:document.getElementById("fullName").value,email:document.getElementById("email").value,password:document.getElementById("password").value,language:currentLanguage}:{email:document.getElementById("email").value,password:document.getElementById("password").value});if(mode==="login"){esnxToken=data.token;esnxRole=data.user.role;sessionStorage.setItem("esnx_token",esnxToken);sessionStorage.setItem("esnx_role",esnxRole);showPortal();await loadRequests();}portalStatus.textContent=mode==="login"?"Seensa milkaa'e.": "Account uumame. Amma seeni."; }catch(e){portalStatus.textContent=e.message;}}
+document.getElementById("registerBtn").addEventListener("click",()=>auth("register"));
+document.getElementById("loginBtn").addEventListener("click",()=>auth("login"));
+document.getElementById("logoutBtn").addEventListener("click",()=>{esnxToken="";sessionStorage.removeItem("esnx_token");sessionStorage.removeItem("esnx_role");showPortal();portalStatus.textContent="Baateetta.";});
+async function loadRequests(){try{const data=await api("/api/requests");const list=document.getElementById("requestsList");list.replaceChildren();for(const r of data.requests){const card=document.createElement("article");card.style.cssText="padding:12px;margin:10px 0;background:#07152e;border-radius:8px";const title=document.createElement("strong");title.textContent=r.title+" — "+r.status;const desc=document.createElement("p");desc.textContent=r.description;card.append(title,desc);if(esnxRole==="admin"||esnxRole==="moderator"){for(const status of ["approved","rejected"]){const b=document.createElement("button");b.className="action";b.type="button";b.textContent=status;b.addEventListener("click",async()=>{try{await api("/api/requests/"+r.id+"/review","PATCH",{status});await loadRequests();}catch(e){portalStatus.textContent=e.message;}});card.append(b);}}list.append(card);}}catch(e){portalStatus.textContent=e.message;}}
+document.getElementById("submitRequest").addEventListener("click",async()=>{try{await api("/api/requests","POST",{moduleId:document.getElementById("moduleId").value,title:document.getElementById("requestTitle").value,description:document.getElementById("requestDescription").value});portalStatus.textContent="Gaaffiin kee ergameera.";await loadRequests();}catch(e){portalStatus.textContent=e.message;}});
+document.getElementById("refreshRequests").addEventListener("click",loadRequests);
+showPortal();
+\n</script>
 </body>
 </html>
