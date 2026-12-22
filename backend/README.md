@@ -45,3 +45,15 @@ This creates teacher records, class groups, assessments and assessment scores. T
 - `GET /api/uems/assessments/:id/scores` — gradebook with percentages.
 
 The migration must be applied before using these routes. No production database is connected by this repository yet. Do not enter real student personal data until the operator has deployed the API securely, configured backups and access controls, and completed privacy review.
+
+## Parent / guardian portal (Phase 3)
+
+After the base schema and Phase 2 academic migration, apply the parent-link migration:
+
+```sh
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/003_parent_portal.sql
+```
+
+A parent first creates a normal member account using `POST /api/auth/register`. A school administrator then approves the relationship with `POST /api/uems/guardians/link` using the parent's account email, the student's UUID, and relationship. Only approved links are returned by `GET /api/parent/dashboard`. The parent dashboard returns only linked students' basic school details, attendance records, and assessment results. A parent cannot select arbitrary student IDs to read another student's data.
+
+The admin linking endpoint requires an `admin` or `moderator` bearer token. The parent dashboard requires a valid bearer token and an approved guardian link. The migration is not automatically applied to an existing database. No live database is connected or verified in this repository; deploy and apply migrations only after backups, HTTPS, strict CORS, and privacy review. Keep guardian email and student UUID verification under the school's responsible administrator.
