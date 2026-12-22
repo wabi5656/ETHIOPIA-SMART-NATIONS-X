@@ -71,3 +71,13 @@ Apply after migrations 001, 002 and 003:
 - The parent dashboard includes conduct records for students connected through an administrator-approved guardian link.
 
 System-generated status is an administrative record of what is in the database, not an independent assessment of a student's character. Conduct concerns should be factual, reviewed, and handled under school policy. Parents should be able to discuss or challenge an entry with the school.
+
+
+## UEMS Phase 5 — Teacher conduct workspace and access control
+
+Apply `backend/db/migrations/005_teacher_conduct_access.sql` after migration 004.
+- Admin/moderator grants a staff account access to an individual student using the staff account email and student UUID.
+- The teacher signs in with their own account, loads only assigned students, selects a student's name, writes a factual conduct entry, and saves it.
+- `GET /api/teacher/conduct-students` and `POST /api/teacher/conduct` enforce the per-student grant server-side.
+- Admins can list grants and revoke them. Every grant/revoke and teacher conduct write is audited.
+- A teacher needs an existing account; the account email entered by admin must match exactly.
