@@ -5,6 +5,7 @@ import cors from 'cors';
 import pg from 'pg';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import rateLimit from 'express-rate-limit';
 
 const app = express();
 const port = Number(process.env.PORT || 8080);
@@ -15,6 +16,8 @@ app.disable('x-powered-by');
 app.use(helmet());
 app.use(cors({ origin: (process.env.CORS_ORIGIN || '').split(',').filter(Boolean) }));
 app.use(express.json({ limit: '32kb' }));
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Too many authentication attempts. Try again later.' } });
+app.use('/api/auth', authLimiter);
 
 app.get('/api/health', async (_req, res) => {
   try {
