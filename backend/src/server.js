@@ -199,34 +199,47 @@ app.post('/api/uems/conduct', requireAuth, requireUemsAdmin, async (req, res) =>
       (eventDate !== undefined && eventDate !== null && (typeof eventDate !== 'string' || !isValidIsoDate(eventDate)))) {
     return res.status(400).json({ error: 'Provide valid student, academic year, term, conduct type, category and factual description.' });
   }
+
+  const client = await pool.connect();
   try {
-    const student = await pool.query('SELECT id FROM students WHERE id=$1', [studentId]);
-    if (!student.rowCount) return res.status(404).json({ error: 'Student not found.' });
-    const result = await pool.query(
+    await client.query('BEGIN');
+    const student = await client.query('SELECT id FROM students WHERE id=$1 FOR KEY SHARE', [studentId]);
+    if (!student.rowCount) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Student not found.' });
+    }
+
+    const result = await client.query(
       `INSERT INTO student_conduct_records
        (student_id, academic_year, term, record_type, category, description, event_date, source, recorded_by, review_status)
        VALUES ($1,$2,$3,$4,$5,$6,$7,'staff',$8,'approved')
        RETURNING id, student_id, academic_year, term, record_type, category, description, event_date, source, created_at, review_status`,
       [studentId, academicYear.trim(), term.trim(), recordType, category.trim(), description.trim(), eventDate || null, req.auth.sub]
     );
+
     if (recordType === 'concern') {
-      await pool.query(
+      await client.query(
         `DELETE FROM student_conduct_records
          WHERE student_id=$1 AND academic_year=$2 AND term=$3
            AND record_type='positive' AND source='system'`,
         [studentId, academicYear.trim(), term.trim()]
       );
     }
-    await pool.query(
+
+    await client.query(
       'INSERT INTO audit_events (actor_user_id, event_type, details) VALUES ($1,$2,$3::jsonb)',
       [req.auth.sub, 'uems_student_conduct_recorded', JSON.stringify({ studentId, academicYear, term, recordType, category })]
     );
+    await client.query('COMMIT');
     res.status(201).json({ record: result.rows[0] });
-  } catch {
+  } catch (error) {
+    await client.query('ROLLBACK');
+    if (error.code === '23503') return res.status(400).json({ error: 'Student or recording account reference is invalid.' });
     res.status(500).json({ error: 'Unable to save student conduct record.' });
+  } finally {
+    client.release();
   }
 });
-
 
 app.patch('/api/uems/conduct/:id/review', requireAuth, requireUemsAdmin, async (req, res) => {
   const { decision, note = '' } = req.body ?? {};
