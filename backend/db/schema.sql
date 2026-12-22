@@ -20,3 +20,18 @@ CREATE TABLE IF NOT EXISTS audit_events (
   details JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+CREATE TABLE IF NOT EXISTS service_requests (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  module_id VARCHAR(40) NOT NULL CHECK (module_id IN ('business','employment','education','health','agriculture','government')),
+  title VARCHAR(160) NOT NULL,
+  description TEXT NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+  reviewed_by UUID REFERENCES users(id) ON DELETE SET NULL,
+  reviewed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS service_requests_user_created_idx ON service_requests (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS service_requests_status_created_idx ON service_requests (status, created_at DESC);
