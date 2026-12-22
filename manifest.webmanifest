@@ -1,0 +1,19 @@
+{
+  "id": "/ETHIOPIA-SMART-NATIONS-X/",
+  "name": "ETHIOPIA SMART NATIONS X",
+  "short_name": "SMART NATIONS X",
+  "description": "ETHIOPIA SMART NATIONS X digital platform",
+  "start_url": "/ETHIOPIA-SMART-NATIONS-X/",
+  "scope": "/ETHIOPIA-SMART-NATIONS-X/",
+  "display": "standalone",
+  "background_color": "#07152e",
+  "theme_color": "#07152e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
