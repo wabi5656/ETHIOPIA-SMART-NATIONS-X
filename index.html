@@ -126,7 +126,19 @@ function setLanguage(lang){currentLanguage=lang;const m=messages[lang];document.
 setLanguage("om");
 
 const menuSearch=document.getElementById("menuSearch");
-menuSearch.addEventListener("input",()=>{const q=menuSearch.value.trim().toLowerCase();document.querySelectorAll("#menuGrid .menu-card").forEach(card=>{card.hidden=!card.textContent.toLowerCase().includes(q);});});
+menuSearch.addEventListener("input",()=>{const q=menuSearch.value.trim().toLowerCase();const moduleMap={business:"business",employment:"employment",education:"education",health:"health",agriculture:"agriculture",government:"government"};
+document.querySelectorAll("#menuGrid .menu-card").forEach(card=>card.addEventListener("click",()=>{
+ const id=card.dataset.module, title=card.querySelector("strong").textContent, notice=document.getElementById("moduleNotice");
+ if(moduleMap[id]){
+  document.getElementById("moduleId").value=moduleMap[id];
+  document.getElementById("requestTitle").value=title+" - ";
+  notice.textContent=title+" filatame. Account keessa seeni; gaaffii kee ergi.";
+  document.getElementById("portal").scrollIntoView({behavior:"smooth",block:"start"});
+ }else{
+  notice.textContent=title+" menu keessa jira; garuu tajaajilli isaa ammallee hin ijaar amne.";
+  notice.scrollIntoView({behavior:"smooth",block:"center"});
+ }
+}));
 document.querySelectorAll("#menuGrid .menu-card").forEach(card=>card.addEventListener("click",()=>{const mod=card.dataset.module;const notice=document.getElementById("moduleNotice");notice.textContent=card.querySelector("strong").textContent+" filatte. Kutaan kun menu keessatti qophaa'eera; tajaajila guutuu isaa immoo backend fi fuula module addaa waliin ijaaruun itti fufna.";document.getElementById("portal").scrollIntoView({behavior:"smooth",block:"start"});}));
 
 window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredPrompt=event;document.getElementById("installButton").hidden=false;});
