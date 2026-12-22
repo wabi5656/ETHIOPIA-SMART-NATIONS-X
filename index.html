@@ -239,15 +239,6 @@ menuSearch.addEventListener("input",()=>{
  menuCards.forEach(card=>{card.hidden=!card.textContent.toLocaleLowerCase().includes(q);});
  updateMenuCount();
 });
-document.getElementById("sortMenu").addEventListener("click",()=>{
- menuSorted=!menuSorted;
- menuGroups.forEach(group=>{
-  const grid=group.querySelector(".menu-grid");
-  [...grid.querySelectorAll(".menu-card")].sort((a,b)=>menuSorted?a.textContent.localeCompare(b.textContent,"om"):0).forEach(card=>grid.appendChild(card));
- });
- document.getElementById("sortMenu").textContent=menuSorted?"Tartiiba jalqabaa":"A–Z ↕";
-});
-function showModuleMessage(message){document.getElementById("moduleNotice").textContent=message;}
 const originalMenuOrder=new Map(menuGroups.map(group=>[group,[...group.querySelectorAll(".menu-card")]]));
 document.getElementById("sortMenu").addEventListener("click",()=>{
  menuSorted=!menuSorted;
@@ -258,6 +249,7 @@ document.getElementById("sortMenu").addEventListener("click",()=>{
  });
  document.getElementById("sortMenu").textContent=menuSorted?"Tartiiba jalqabaa":"A–Z ↕";
 });
+function showModuleMessage(message){document.getElementById("moduleNotice").textContent=message;}
 function serviceRequestModule(title){
  const t=title.toLocaleLowerCase();
  if(/qonna|agri|farmer|bishaan|midhaan|beela/.test(t))return "agriculture";
