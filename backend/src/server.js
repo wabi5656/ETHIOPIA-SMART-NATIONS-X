@@ -140,7 +140,7 @@ app.get('/api/parent/dashboard', requireAuth, async (req, res) => {
       ),
       pool.query(
         `SELECT student_id, academic_year, term, record_type, category, description, event_date, source, created_at
-         FROM student_conduct_records WHERE student_id=ANY($1::uuid[])
+         FROM student_conduct_records WHERE student_id=ANY($1::uuid[]) AND review_status='approved'
          ORDER BY academic_year DESC, event_date DESC, created_at DESC LIMIT 500`, [studentIds]
       )
     ]);
@@ -204,9 +204,9 @@ app.post('/api/uems/conduct', requireAuth, requireUemsAdmin, async (req, res) =>
     if (!student.rowCount) return res.status(404).json({ error: 'Student not found.' });
     const result = await pool.query(
       `INSERT INTO student_conduct_records
-       (student_id, academic_year, term, record_type, category, description, event_date, source, recorded_by)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,'staff',$8)
-       RETURNING id, student_id, academic_year, term, record_type, category, description, event_date, source, created_at`,
+       (student_id, academic_year, term, record_type, category, description, event_date, source, recorded_by, review_status)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,'staff',$8,'approved')
+       RETURNING id, student_id, academic_year, term, record_type, category, description, event_date, source, created_at, review_status`,
       [studentId, academicYear.trim(), term.trim(), recordType, category.trim(), description.trim(), eventDate || null, req.auth.sub]
     );
     if (recordType === 'concern') {
@@ -227,16 +227,41 @@ app.post('/api/uems/conduct', requireAuth, requireUemsAdmin, async (req, res) =>
   }
 });
 
+
+app.patch('/api/uems/conduct/:id/review', requireAuth, requireUemsAdmin, async (req, res) => {
+  const { decision, note = '' } = req.body ?? {};
+  if (!['approved','rejected'].includes(decision) ||
+      typeof note !== 'string' || note.length > 800) {
+    return res.status(400).json({ error: 'Choose approved or rejected and provide an optional note under 800 characters.' });
+  }
+  try {
+    const result = await pool.query(
+      `UPDATE student_conduct_records
+       SET review_status=$1, reviewed_by=$2, reviewed_at=now(), review_note=$3
+       WHERE id=$4 AND source='staff' AND review_status='pending'
+       RETURNING id, student_id, academic_year, term, record_type, review_status, review_note`,
+      [decision, req.auth.sub, note.trim(), req.params.id]
+    );
+    if (!result.rowCount) return res.status(404).json({ error: 'Pending staff conduct record not found.' });
+    await pool.query(
+      'INSERT INTO audit_events (actor_user_id,event_type,details) VALUES ($1,$2,$3::jsonb)',
+      [req.auth.sub, 'uems_conduct_reviewed', JSON.stringify({ recordId: req.params.id, decision })]
+    );
+    res.json({ record: result.rows[0] });
+  } catch { res.status(500).json({ error: 'Unable to review conduct record.' }); }
+});
+
 app.get('/api/uems/conduct', requireAuth, requireUemsAdmin, async (req, res) => {
   const institutionId = typeof req.query.institutionId === 'string' ? req.query.institutionId : null;
   try {
     const result = await pool.query(
       `SELECT c.id, c.student_id, s.student_code, s.full_name, s.grade, s.class_name,
               c.academic_year, c.term, c.record_type, c.category, c.description,
-              c.event_date, c.source, c.created_at
+              c.event_date, c.source, c.created_at, c.review_status, u.name AS recorded_by_name
        FROM student_conduct_records c JOIN students s ON s.id=c.student_id
+       LEFT JOIN users u ON u.id=c.recorded_by
        WHERE ($1::uuid IS NULL OR s.institution_id=$1)
-       ORDER BY c.academic_year DESC, c.event_date DESC NULLS LAST, s.full_name LIMIT 1000`,
+       ORDER BY c.review_status, c.academic_year DESC, c.event_date DESC NULLS LAST, s.full_name LIMIT 1000`,
       [institutionId]
     );
     res.json({ records: result.rows, total: result.rowCount });
@@ -385,9 +410,9 @@ app.post('/api/teacher/conduct', requireAuth, async (req, res) => {
     if (!allowed.rowCount) return res.status(403).json({ error: 'Admin has not granted this account access to this student.' });
     const result = await pool.query(
       `INSERT INTO student_conduct_records
-       (student_id, academic_year, term, record_type, category, description, event_date, source, recorded_by)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,'staff',$8)
-       RETURNING id, student_id, academic_year, term, record_type, category, description, event_date, source, created_at`,
+       (student_id, academic_year, term, record_type, category, description, event_date, source, recorded_by, review_status)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,'staff',$8,'pending')
+       RETURNING id, student_id, academic_year, term, record_type, category, description, event_date, source, created_at, review_status`,
       [studentId, academicYear.trim(), term.trim(), recordType, category.trim(), description.trim(), eventDate || null, req.auth.sub]
     );
     if (recordType === 'concern') {
