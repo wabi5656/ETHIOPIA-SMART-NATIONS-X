@@ -292,6 +292,207 @@ app.get('/api/uems/attendance', requireAuth, requireUemsAdmin, async (req, res) 
   }
 });
 
+
+// UEMS Phase 2: teacher, class, assessment and gradebook services.
+app.get('/api/uems/teachers', requireAuth, requireUemsAdmin, async (req, res) => {
+  const institutionId = typeof req.query.institutionId === 'string' ? req.query.institutionId : null;
+  try {
+    const result = await pool.query(
+      `SELECT t.id, t.employee_code, t.full_name, t.institution_id, i.name AS institution_name,
+              t.phone, t.email, t.subject, t.status, t.created_at
+       FROM teachers t JOIN institutions i ON i.id=t.institution_id
+       WHERE ($1::uuid IS NULL OR t.institution_id=$1)
+       ORDER BY t.full_name LIMIT 500`,
+      [institutionId]
+    );
+    res.json({ teachers: result.rows, total: result.rowCount });
+  } catch { res.status(500).json({ error: 'Unable to load teachers.' }); }
+});
+
+app.post('/api/uems/teachers', requireAuth, requireUemsAdmin, async (req, res) => {
+  const { employeeCode, fullName, institutionId, phone = null, email = null, subject = null } = req.body ?? {};
+  if (typeof employeeCode !== 'string' || !/^[A-Za-z0-9_-]{2,40}$/.test(employeeCode) ||
+      typeof fullName !== 'string' || fullName.trim().length < 2 || fullName.length > 180 ||
+      typeof institutionId !== 'string' || !/^[0-9a-f-]{36}$/i.test(institutionId) ||
+      (phone !== null && (typeof phone !== 'string' || phone.length > 40)) ||
+      (email !== null && (typeof email !== 'string' || email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))) ||
+      (subject !== null && (typeof subject !== 'string' || subject.length > 120))) {
+    return res.status(400).json({ error: 'Provide valid employee code, name, institution and optional contact/subject details.' });
+  }
+  try {
+    const result = await pool.query(
+      `INSERT INTO teachers (employee_code, full_name, institution_id, phone, email, subject)
+       VALUES ($1,$2,$3,$4,$5,$6)
+       RETURNING id, employee_code, full_name, institution_id, phone, email, subject, status, created_at`,
+      [employeeCode.trim(), fullName.trim(), institutionId, phone?.trim() || null, email?.trim().toLowerCase() || null, subject?.trim() || null]
+    );
+    await pool.query('INSERT INTO audit_events (actor_user_id,event_type,details) VALUES ($1,$2,$3::jsonb)',
+      [req.auth.sub, 'uems_teacher_created', JSON.stringify({ teacherId: result.rows[0].id, employeeCode })]);
+    res.status(201).json({ teacher: result.rows[0] });
+  } catch (error) {
+    if (error.code === '23505') return res.status(409).json({ error: 'Employee code already exists.' });
+    if (error.code === '23503') return res.status(400).json({ error: 'Selected institution does not exist.' });
+    res.status(500).json({ error: 'Unable to create teacher.' });
+  }
+});
+
+app.get('/api/uems/classes', requireAuth, requireUemsAdmin, async (req, res) => {
+  const institutionId = typeof req.query.institutionId === 'string' ? req.query.institutionId : null;
+  const academicYear = typeof req.query.academicYear === 'string' ? req.query.academicYear : null;
+  try {
+    const result = await pool.query(
+      `SELECT c.id, c.institution_id, i.name AS institution_name, c.grade, c.class_name,
+              c.academic_year, c.homeroom_teacher_id, t.full_name AS teacher_name, c.created_at
+       FROM class_groups c JOIN institutions i ON i.id=c.institution_id
+       LEFT JOIN teachers t ON t.id=c.homeroom_teacher_id
+       WHERE ($1::uuid IS NULL OR c.institution_id=$1)
+         AND ($2::text IS NULL OR c.academic_year=$2)
+       ORDER BY c.grade, c.class_name LIMIT 500`,
+      [institutionId, academicYear]
+    );
+    res.json({ classes: result.rows, total: result.rowCount });
+  } catch { res.status(500).json({ error: 'Unable to load classes.' }); }
+});
+
+app.post('/api/uems/classes', requireAuth, requireUemsAdmin, async (req, res) => {
+  const { institutionId, grade, className, academicYear, homeroomTeacherId = null } = req.body ?? {};
+  if (typeof institutionId !== 'string' || !/^[0-9a-f-]{36}$/i.test(institutionId) ||
+      typeof grade !== 'string' || !grade.trim() || grade.length > 30 ||
+      typeof className !== 'string' || !className.trim() || className.length > 80 ||
+      typeof academicYear !== 'string' || !/^[0-9]{4}([/-][0-9]{2,4})?$/.test(academicYear) ||
+      (homeroomTeacherId !== null && (typeof homeroomTeacherId !== 'string' || !/^[0-9a-f-]{36}$/i.test(homeroomTeacherId)))) {
+    return res.status(400).json({ error: 'Provide valid institution, grade, class name, academic year and optional teacher.' });
+  }
+  try {
+    if (homeroomTeacherId) {
+      const teacher = await pool.query('SELECT id FROM teachers WHERE id=$1 AND institution_id=$2 AND status=\'active\'', [homeroomTeacherId, institutionId]);
+      if (!teacher.rowCount) return res.status(400).json({ error: 'Homeroom teacher must be active in the selected institution.' });
+    }
+    const result = await pool.query(
+      `INSERT INTO class_groups (institution_id, grade, class_name, academic_year, homeroom_teacher_id)
+       VALUES ($1,$2,$3,$4,$5)
+       RETURNING id, institution_id, grade, class_name, academic_year, homeroom_teacher_id, created_at`,
+      [institutionId, grade.trim(), className.trim(), academicYear, homeroomTeacherId]
+    );
+    res.status(201).json({ class: result.rows[0] });
+  } catch (error) {
+    if (error.code === '23505') return res.status(409).json({ error: 'This class already exists for that academic year.' });
+    if (error.code === '23503') return res.status(400).json({ error: 'Institution or teacher does not exist.' });
+    res.status(500).json({ error: 'Unable to create class.' });
+  }
+});
+
+app.get('/api/uems/assessments', requireAuth, requireUemsAdmin, async (req, res) => {
+  const institutionId = typeof req.query.institutionId === 'string' ? req.query.institutionId : null;
+  try {
+    const result = await pool.query(
+      `SELECT a.id, a.institution_id, i.name AS institution_name, a.grade, a.class_name,
+              a.subject, a.title, a.term, a.academic_year, a.max_score, a.assessment_date,
+              count(s.id)::int AS scored_students
+       FROM assessments a JOIN institutions i ON i.id=a.institution_id
+       LEFT JOIN assessment_scores s ON s.assessment_id=a.id
+       WHERE ($1::uuid IS NULL OR a.institution_id=$1)
+       GROUP BY a.id, i.name ORDER BY a.created_at DESC LIMIT 500`,
+      [institutionId]
+    );
+    res.json({ assessments: result.rows, total: result.rowCount });
+  } catch { res.status(500).json({ error: 'Unable to load assessments.' }); }
+});
+
+app.post('/api/uems/assessments', requireAuth, requireUemsAdmin, async (req, res) => {
+  const { institutionId, grade, className, subject, title, term, academicYear, maxScore, assessmentDate = null } = req.body ?? {};
+  const scoreLimit = Number(maxScore);
+  if (typeof institutionId !== 'string' || !/^[0-9a-f-]{36}$/i.test(institutionId) ||
+      ![grade, className, subject, title, term, academicYear].every(v => typeof v === 'string' && v.trim().length > 0) ||
+      grade.length > 30 || className.length > 80 || subject.length > 120 || title.length > 160 ||
+      term.length > 30 || !/^[0-9]{4}([/-][0-9]{2,4})?$/.test(academicYear) ||
+      !Number.isFinite(scoreLimit) || scoreLimit <= 0 || scoreLimit > 10000 ||
+      (assessmentDate !== null && !isValidIsoDate(assessmentDate))) {
+    return res.status(400).json({ error: 'Check institution, class, subject, title, term, academic year, maximum score and date.' });
+  }
+  try {
+    const result = await pool.query(
+      `INSERT INTO assessments (institution_id, grade, class_name, subject, title, term, academic_year, max_score, assessment_date, created_by)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+       RETURNING id, institution_id, grade, class_name, subject, title, term, academic_year, max_score, assessment_date`,
+      [institutionId, grade.trim(), className.trim(), subject.trim(), title.trim(), term.trim(), academicYear, scoreLimit, assessmentDate, req.auth.sub]
+    );
+    res.status(201).json({ assessment: result.rows[0] });
+  } catch (error) {
+    if (error.code === '23503') return res.status(400).json({ error: 'Selected institution does not exist.' });
+    res.status(500).json({ error: 'Unable to create assessment.' });
+  }
+});
+
+app.post('/api/uems/assessments/:id/scores', requireAuth, requireUemsAdmin, async (req, res) => {
+  const { records } = req.body ?? {};
+  if (!Array.isArray(records) || records.length < 1 || records.length > 300) {
+    return res.status(400).json({ error: 'Provide 1–300 student scores.' });
+  }
+  const seen = new Set();
+  for (const item of records) {
+    if (!item || typeof item.studentId !== 'string' || !/^[0-9a-f-]{36}$/i.test(item.studentId) ||
+        typeof item.score !== 'number' || !Number.isFinite(item.score) || item.score < 0) {
+      return res.status(400).json({ error: 'Each score needs a valid student ID and non-negative numeric score.' });
+    }
+    if (seen.has(item.studentId)) return res.status(400).json({ error: 'A student may appear only once in a score batch.' });
+    seen.add(item.studentId);
+  }
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const assessment = await client.query('SELECT institution_id, grade, class_name, max_score FROM assessments WHERE id=$1 FOR UPDATE', [req.params.id]);
+    if (!assessment.rowCount) { await client.query('ROLLBACK'); return res.status(404).json({ error: 'Assessment not found.' }); }
+    const a = assessment.rows[0];
+    if (records.some(item => item.score > Number(a.max_score))) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'A score cannot exceed the assessment maximum.' });
+    }
+    const validStudents = await client.query(
+      `SELECT id FROM students WHERE id = ANY($1::uuid[]) AND institution_id=$2
+       AND grade=$3 AND class_name=$4 AND status='active'`,
+      [records.map(item => item.studentId), a.institution_id, a.grade, a.class_name]
+    );
+    if (validStudents.rowCount !== records.length) {
+      await client.query('ROLLBACK');
+      return res.status(400).json({ error: 'Every student must be active and belong to this assessment institution, grade and class.' });
+    }
+    const saved = [];
+    for (const item of records) {
+      const result = await client.query(
+        `INSERT INTO assessment_scores (assessment_id, student_id, score, entered_by)
+         VALUES ($1,$2,$3,$4)
+         ON CONFLICT (assessment_id, student_id)
+         DO UPDATE SET score=EXCLUDED.score, entered_by=EXCLUDED.entered_by, updated_at=now()
+         RETURNING id, assessment_id, student_id, score`,
+        [req.params.id, item.studentId, item.score, req.auth.sub]
+      );
+      saved.push(result.rows[0]);
+    }
+    await client.query('INSERT INTO audit_events (actor_user_id,event_type,details) VALUES ($1,$2,$3::jsonb)',
+      [req.auth.sub, 'uems_assessment_scores_saved', JSON.stringify({ assessmentId: req.params.id, count: saved.length })]);
+    await client.query('COMMIT');
+    res.status(201).json({ saved: saved.length, scores: saved });
+  } catch (error) {
+    await client.query('ROLLBACK');
+    res.status(500).json({ error: 'Unable to save assessment scores.' });
+  } finally { client.release(); }
+});
+
+app.get('/api/uems/assessments/:id/scores', requireAuth, requireUemsAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT sc.id, sc.student_id, s.student_code, s.full_name, sc.score, a.max_score,
+              round((sc.score / a.max_score) * 100, 2) AS percentage
+       FROM assessment_scores sc JOIN students s ON s.id=sc.student_id
+       JOIN assessments a ON a.id=sc.assessment_id
+       WHERE sc.assessment_id=$1 ORDER BY s.full_name LIMIT 1000`,
+      [req.params.id]
+    );
+    res.json({ scores: result.rows, total: result.rowCount });
+  } catch { res.status(500).json({ error: 'Unable to load gradebook.' }); }
+});
+
 const allowedModules = new Set(['business', 'employment', 'education', 'health', 'agriculture', 'government']);
 
 app.post('/api/requests', requireAuth, async (req, res) => {
