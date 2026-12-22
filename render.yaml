@@ -1,7 +1,6 @@
-# Render Blueprint for a zero-cost ESNX test deployment.
-# Free web services sleep after 15 minutes of inactivity.
-# Free Render Postgres expires after 30 days; do not store real student,
-# health, identity, or other sensitive data in this test environment.
+# ESNX $0 test deployment: Render Free API + Neon Free PostgreSQL.
+# Render's free API sleeps after 15 minutes idle. Neon Free has monthly quotas.
+# This is for demos/testing only, not production or sensitive personal records.
 
 services:
   - type: web
@@ -17,21 +16,12 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        fromDatabase:
-          name: esnx-db
-          property: connectionString
+        sync: false
       - key: DATABASE_SSL
-        value: "false"
+        value: "true"
       - key: JWT_SECRET
         generateValue: true
       - key: SUPER_ADMIN_EMAIL
         value: haqaf24@gmail.com
       - key: CORS_ORIGIN
         value: https://wabi5656.github.io
-
-databases:
-  - name: esnx-db
-    databaseName: esnx
-    user: esnx
-    plan: free
-    region: frankfurt
