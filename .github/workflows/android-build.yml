@@ -5,6 +5,10 @@ on:
   push:
     paths:
       - "ETHIOPIA-SMART-NATIONS-X-APK-BUILD-READY.zip"
+      - "index.html"
+      - "manifest.webmanifest"
+      - "icon.svg"
+      - "sw.js"
       - ".github/workflows/android-build.yml"
 
 permissions:
