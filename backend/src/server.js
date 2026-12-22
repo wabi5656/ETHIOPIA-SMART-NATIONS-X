@@ -147,6 +147,64 @@ app.patch('/api/requests/:id/review', requireAuth, async (req, res) => {
   }
 });
 
+
+const opportunityKinds = new Set(['business', 'job', 'training', 'education', 'agriculture']);
+
+app.get('/api/opportunities', async (req, res) => {
+  const kind = req.query.kind;
+  if (kind && !opportunityKinds.has(kind)) return res.status(400).json({ error: 'Unsupported opportunity kind.' });
+  try {
+    const result = await pool.query(
+      "SELECT id, kind, title, organization, location, description, contact_email, created_at FROM opportunities WHERE status = 'approved' AND ($1::text IS NULL OR kind = $1) ORDER BY created_at DESC LIMIT 100",
+      [kind || null]
+    );
+    res.json({ opportunities: result.rows });
+  } catch { res.status(500).json({ error: 'Unable to load opportunities.' }); }
+});
+
+app.post('/api/opportunities', requireAuth, async (req, res) => {
+  const { kind, title, organization = null, location = null, description, contactEmail = null } = req.body ?? {};
+  if (!opportunityKinds.has(kind) || typeof title !== 'string' || title.trim().length < 3 || title.length > 180 ||
+      typeof description !== 'string' || description.trim().length < 20 || description.length > 6000 ||
+      (organization !== null && (typeof organization !== 'string' || organization.length > 160)) ||
+      (location !== null && (typeof location !== 'string' || location.length > 160)) ||
+      (contactEmail !== null && (typeof contactEmail !== 'string' || contactEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)))) {
+    return res.status(400).json({ error: 'Check the opportunity fields and try again.' });
+  }
+  try {
+    const result = await pool.query(
+      'INSERT INTO opportunities (owner_user_id, kind, title, organization, location, description, contact_email) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id, kind, title, status, created_at',
+      [req.auth.sub, kind, title.trim(), organization?.trim() || null, location?.trim() || null, description.trim(), contactEmail]
+    );
+    res.status(201).json({ opportunity: result.rows[0] });
+  } catch { res.status(500).json({ error: 'Unable to submit opportunity.' }); }
+});
+
+app.get('/api/admin/opportunities', requireAuth, async (req, res) => {
+  if (req.auth.role !== 'admin' && req.auth.role !== 'moderator') return res.status(403).json({ error: 'Administrator permission required.' });
+  try {
+    const result = await pool.query(
+      "SELECT o.id, o.kind, o.title, o.organization, o.location, o.description, o.contact_email, o.status, o.created_at, u.name AS owner_name FROM opportunities o JOIN users u ON u.id = o.owner_user_id ORDER BY o.created_at DESC LIMIT 200"
+    );
+    res.json({ opportunities: result.rows });
+  } catch { res.status(500).json({ error: 'Unable to load moderation queue.' }); }
+});
+
+app.patch('/api/admin/opportunities/:id/review', requireAuth, async (req, res) => {
+  if (req.auth.role !== 'admin' && req.auth.role !== 'moderator') return res.status(403).json({ error: 'Administrator permission required.' });
+  const { status } = req.body ?? {};
+  if (!['approved', 'rejected'].includes(status)) return res.status(400).json({ error: 'Status must be approved or rejected.' });
+  try {
+    const result = await pool.query(
+      'UPDATE opportunities SET status=$1, reviewed_by=$2, reviewed_at=now(), updated_at=now() WHERE id=$3 RETURNING id, kind, title, status',
+      [status, req.auth.sub, req.params.id]
+    );
+    if (!result.rowCount) return res.status(404).json({ error: 'Opportunity not found.' });
+    await pool.query('INSERT INTO audit_events (actor_user_id, event_type, details) VALUES ($1,$2,$3::jsonb)', [req.auth.sub, 'opportunity_reviewed', JSON.stringify({ opportunityId: req.params.id, status })]);
+    res.json({ opportunity: result.rows[0] });
+  } catch { res.status(500).json({ error: 'Unable to review opportunity.' }); }
+});
+
 app.use((err, _req, res, _next) => {
   console.error('Unhandled API error:', err.message);
   res.status(500).json({ error: 'Unexpected server error.' });
