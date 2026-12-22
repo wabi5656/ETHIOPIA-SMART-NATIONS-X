@@ -13,6 +13,12 @@ const port = Number(process.env.PORT || 8080);
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : undefined });
 const jwtSecret = process.env.JWT_SECRET;
 
+function isValidIsoDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
 app.disable('x-powered-by');
 app.use(helmet());
 app.use(cors({ origin: (process.env.CORS_ORIGIN || '').split(',').filter(Boolean) }));
@@ -218,8 +224,7 @@ app.patch('/api/uems/students/:id/status', requireAuth, requireUemsAdmin, async 
 
 app.post('/api/uems/attendance/bulk', requireAuth, requireUemsAdmin, async (req, res) => {
   const { attendanceDate, session = 'daily', records } = req.body ?? {};
-  if (typeof attendanceDate !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(attendanceDate) ||
-      Number.isNaN(Date.parse(attendanceDate)) ||
+  if (typeof attendanceDate !== 'string' || !isValidIsoDate(attendanceDate) ||
       typeof session !== 'string' || !/^[A-Za-z0-9_-]{2,30}$/.test(session) ||
       !Array.isArray(records) || records.length < 1 || records.length > 300) {
     return res.status(400).json({ error: 'Provide a valid date, session and 1–300 attendance records.' });
@@ -268,7 +273,7 @@ app.post('/api/uems/attendance/bulk', requireAuth, requireUemsAdmin, async (req,
 app.get('/api/uems/attendance', requireAuth, requireUemsAdmin, async (req, res) => {
   const date = typeof req.query.date === 'string' ? req.query.date : null;
   const institutionId = typeof req.query.institutionId === 'string' ? req.query.institutionId : null;
-  if (date && !/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) return res.status(400).json({ error: 'Date must use YYYY-MM-DD.' });
+  if (date && !isValidIsoDate(date)) return res.status(400).json({ error: 'Date must be a real calendar date in YYYY-MM-DD format.' });
   try {
     const result = await pool.query(
       `SELECT a.id, a.student_id, s.student_code, s.full_name, s.institution_id,
