@@ -310,7 +310,7 @@ app.get('/api/uems/report-card/:studentId', requireAuth, requireUemsAdmin, async
       pool.query(
         `SELECT record_type, category, description, event_date, source, created_at
          FROM student_conduct_records
-         WHERE student_id=$1 AND academic_year=$2 AND term=$3
+         WHERE student_id=$1 AND academic_year=$2 AND term=$3 AND review_status='approved'
          ORDER BY event_date DESC NULLS LAST, created_at DESC`,
         [req.params.studentId, academicYear, term]
       )
