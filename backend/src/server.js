@@ -121,7 +121,7 @@ app.get('/api/parent/dashboard', requireAuth, async (req, res) => {
       [req.auth.sub]
     );
     const studentIds = linked.rows.map(student => student.id);
-    if (!studentIds.length) return res.json({ students: [], attendance: [], grades: [] });
+    if (!studentIds.length) return res.json({ students: [], attendance: [], grades: [], conduct: [] });
     const [attendance, grades, conduct] = await Promise.all([
       pool.query(
         `SELECT student_id, attendance_date, session, status, note
@@ -294,6 +294,116 @@ app.get('/api/uems/report-card/:studentId', requireAuth, requireUemsAdmin, async
   } catch {
     res.status(500).json({ error: 'Unable to build student report card.' });
   }
+});
+
+// Admin-managed per-student access for teachers and other approved school staff.
+app.get('/api/uems/conduct-access', requireAuth, requireUemsAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT a.id, a.user_id, u.name AS staff_name, u.email, s.id AS student_id,
+              s.student_code, s.full_name AS student_name, a.granted_at
+       FROM student_conduct_access a
+       JOIN users u ON u.id=a.user_id JOIN students s ON s.id=a.student_id
+       WHERE s.institution_id=$1 ORDER BY s.full_name, u.name LIMIT 1000`,
+      [req.query.institutionId]
+    );
+    res.json({ access: result.rows, total: result.rowCount });
+  } catch { res.status(500).json({ error: 'Unable to load approved staff access.' }); }
+});
+
+app.post('/api/uems/conduct-access', requireAuth, requireUemsAdmin, async (req, res) => {
+  const { email, studentId } = req.body ?? {};
+  if (typeof email !== 'string' || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) ||
+      typeof studentId !== 'string' || !/^[0-9a-f-]{36}$/i.test(studentId)) {
+    return res.status(400).json({ error: 'Provide a valid staff email and student ID.' });
+  }
+  try {
+    const [staff, student] = await Promise.all([
+      pool.query('SELECT id, name, email FROM users WHERE email=lower($1)', [email.trim()]),
+      pool.query('SELECT id, institution_id FROM students WHERE id=$1', [studentId])
+    ]);
+    if (!staff.rowCount) return res.status(404).json({ error: 'Staff account not found. The staff member must register first.' });
+    if (!student.rowCount) return res.status(404).json({ error: 'Student not found.' });
+    const result = await pool.query(
+      `INSERT INTO student_conduct_access (user_id, student_id, granted_by)
+       VALUES ($1,$2,$3) ON CONFLICT (user_id, student_id)
+       DO UPDATE SET granted_by=EXCLUDED.granted_by, granted_at=now()
+       RETURNING id, user_id, student_id, granted_at`,
+      [staff.rows[0].id, studentId, req.auth.sub]
+    );
+    await pool.query(
+      'INSERT INTO audit_events (actor_user_id,event_type,details) VALUES ($1,$2,$3::jsonb)',
+      [req.auth.sub, 'uems_conduct_access_granted', JSON.stringify({ userId: staff.rows[0].id, studentId })]
+    );
+    res.status(201).json({ access: result.rows[0], staff: staff.rows[0] });
+  } catch { res.status(500).json({ error: 'Unable to grant staff access.' }); }
+});
+
+app.delete('/api/uems/conduct-access/:id', requireAuth, requireUemsAdmin, async (req, res) => {
+  try {
+    const result = await pool.query('DELETE FROM student_conduct_access WHERE id=$1 RETURNING id, user_id, student_id', [req.params.id]);
+    if (!result.rowCount) return res.status(404).json({ error: 'Access grant not found.' });
+    await pool.query(
+      'INSERT INTO audit_events (actor_user_id,event_type,details) VALUES ($1,$2,$3::jsonb)',
+      [req.auth.sub, 'uems_conduct_access_revoked', JSON.stringify(result.rows[0])]
+    );
+    res.json({ revoked: true });
+  } catch { res.status(500).json({ error: 'Unable to revoke staff access.' }); }
+});
+
+app.get('/api/teacher/conduct-students', requireAuth, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT s.id, s.student_code, s.full_name, s.grade, s.class_name,
+              i.name AS institution_name
+       FROM student_conduct_access a JOIN students s ON s.id=a.student_id
+       LEFT JOIN institutions i ON i.id=s.institution_id
+       WHERE a.user_id=$1 AND s.status='active'
+       ORDER BY s.grade, s.class_name, s.full_name LIMIT 500`,
+      [req.auth.sub]
+    );
+    res.json({ students: result.rows, total: result.rowCount });
+  } catch { res.status(500).json({ error: 'Unable to load students assigned to this account.' }); }
+});
+
+app.post('/api/teacher/conduct', requireAuth, async (req, res) => {
+  const { studentId, academicYear, term, recordType, category, description, eventDate } = req.body ?? {};
+  if (typeof studentId !== 'string' || !/^[0-9a-f-]{36}$/i.test(studentId) ||
+      typeof academicYear !== 'string' || academicYear.trim().length < 2 || academicYear.length > 20 ||
+      typeof term !== 'string' || term.trim().length < 1 || term.length > 30 ||
+      !['positive','concern'].includes(recordType) ||
+      typeof category !== 'string' || category.trim().length < 2 || category.length > 80 ||
+      typeof description !== 'string' || description.trim().length < 5 || description.length > 1200 ||
+      (eventDate && (typeof eventDate !== 'string' || !isValidIsoDate(eventDate)))) {
+    return res.status(400).json({ error: 'Complete all required conduct fields with a factual description.' });
+  }
+  try {
+    const allowed = await pool.query(
+      'SELECT 1 FROM student_conduct_access WHERE user_id=$1 AND student_id=$2',
+      [req.auth.sub, studentId]
+    );
+    if (!allowed.rowCount) return res.status(403).json({ error: 'Admin has not granted this account access to this student.' });
+    const result = await pool.query(
+      `INSERT INTO student_conduct_records
+       (student_id, academic_year, term, record_type, category, description, event_date, source, recorded_by)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,'staff',$8)
+       RETURNING id, student_id, academic_year, term, record_type, category, description, event_date, source, created_at`,
+      [studentId, academicYear.trim(), term.trim(), recordType, category.trim(), description.trim(), eventDate || null, req.auth.sub]
+    );
+    if (recordType === 'concern') {
+      await pool.query(
+        `DELETE FROM student_conduct_records
+         WHERE student_id=$1 AND academic_year=$2 AND term=$3
+           AND record_type='positive' AND source='system'`,
+        [studentId, academicYear.trim(), term.trim()]
+      );
+    }
+    await pool.query(
+      'INSERT INTO audit_events (actor_user_id,event_type,details) VALUES ($1,$2,$3::jsonb)',
+      [req.auth.sub, 'uems_teacher_conduct_recorded', JSON.stringify({ studentId, academicYear, term, recordType, category })]
+    );
+    res.status(201).json({ record: result.rows[0] });
+  } catch { res.status(500).json({ error: 'Unable to save teacher conduct entry.' }); }
 });
 
 app.get('/api/uems/institutions', requireAuth, requireUemsAdmin, async (_req, res) => {
