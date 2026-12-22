@@ -151,7 +151,7 @@ app.get('/api/parent/dashboard', requireAuth, async (req, res) => {
 });
 
 function requireUemsAdmin(req, res, next) {
-  if (!['admin', 'moderator'].includes(req.auth?.role)) {
+  if (!['admin', 'moderator', 'director'].includes(req.auth?.role)) {
     return res.status(403).json({ error: 'UEMS administrator permission required.' });
   }
   next();
