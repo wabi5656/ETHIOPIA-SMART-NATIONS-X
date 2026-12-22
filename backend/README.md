@@ -57,3 +57,17 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/003_parent_portal.sql
 A parent first creates a normal member account using `POST /api/auth/register`. A school administrator then approves the relationship with `POST /api/uems/guardians/link` using the parent's account email, the student's UUID, and relationship. Only approved links are returned by `GET /api/parent/dashboard`. The parent dashboard returns only linked students' basic school details, attendance records, and assessment results. A parent cannot select arbitrary student IDs to read another student's data.
 
 The admin linking endpoint requires an `admin` or `moderator` bearer token. The parent dashboard requires a valid bearer token and an approved guardian link. The migration is not automatically applied to an existing database. No live database is connected or verified in this repository; deploy and apply migrations only after backups, HTTPS, strict CORS, and privacy review. Keep guardian email and student UUID verification under the school's responsible administrator.
+
+
+## UEMS Phase 4 — Student conduct and report cards
+
+Apply after migrations 001, 002 and 003:
+
+`psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/004_student_conduct.sql`
+
+- `POST /api/uems/conduct`: administrator/moderator records a positive note or a factual conduct concern for a student and term.
+- `GET /api/uems/conduct?institutionId=...`: administrators review school conduct records.
+- `GET /api/uems/report-card/:studentId?academicYear=...&term=...`: creates a term report containing marks and conduct. If no concern is recorded, it adds a clearly labelled system-generated note: no negative conduct incident was recorded for that term.
+- The parent dashboard includes conduct records for students connected through an administrator-approved guardian link.
+
+System-generated status is an administrative record of what is in the database, not an independent assessment of a student's character. Conduct concerns should be factual, reviewed, and handled under school policy. Parents should be able to discuss or challenge an entry with the school.
