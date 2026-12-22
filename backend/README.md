@@ -27,3 +27,21 @@ Supported language codes: `om`, `am`, `en`. New accounts receive the member role
 ## Production checklist
 
 Use a managed PostgreSQL service, HTTPS, strict CORS allow-list, request rate limiting, email verification, account recovery, audit review, backups, vulnerability scanning, privacy policy, and an adult-controlled production operator account before real public launch.
+
+## UEMS academic services (Phase 2)
+
+The academic-services migration is separate so existing databases are not silently altered. After the base schema is installed, apply it once:
+
+```sh
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/migrations/002_uems_academics.sql
+```
+
+This creates teacher records, class groups, assessments and assessment scores. The API routes require an authenticated `admin` or `moderator` token:
+
+- `GET/POST /api/uems/teachers`
+- `GET/POST /api/uems/classes`
+- `GET/POST /api/uems/assessments`
+- `POST /api/uems/assessments/:id/scores` — validates that students are active members of the assessment's institution, grade and class; scores cannot exceed the maximum.
+- `GET /api/uems/assessments/:id/scores` — gradebook with percentages.
+
+The migration must be applied before using these routes. No production database is connected by this repository yet. Do not enter real student personal data until the operator has deployed the API securely, configured backups and access controls, and completed privacy review.
