@@ -306,7 +306,21 @@ function openServicePage(card){
   });actions.append(openTeacher);
  }
  actions.append(back);
- showModuleMessage(title+" — fuulli tajaajilaa banameera.");
+ const liveCheck=document.createElement("button");liveCheck.className="action";liveCheck.type="button";liveCheck.textContent="Mirkaneessi: Backend fi tajaajila";
+ const liveResult=document.createElement("p");liveResult.setAttribute("role","status");liveResult.style.cssText="padding:10px;border-radius:8px;background:#07152e;color:#eaf2ff";
+ liveResult.textContent="Haala serverii ilaaluuf button armaan gadii cuqaasi.";
+ liveCheck.addEventListener("click",async()=>{
+  liveCheck.disabled=true;liveResult.textContent="Serverii fi galmee menu qorachaa jira...";
+  try{
+   const [health,catalog]=await Promise.all([api("/api/health"),api("/api/modules")]);
+   const matched=(catalog.modules||[]).find(item=>String(item.name||"").trim()===String(title).trim());
+   const db=health.database==="connected"?"Database walqabateera.":"Database haalli isaa: "+String(health.database||"hin ibsamne")+".";
+   liveResult.textContent="Backend online. "+db+" Menu "+(matched?"galmee serverii keessatti argame":"galmee serverii keessatti hin argamne")+". Hubachiisa: galmee menu keessatti jiraachuun tajaajilli guutuu ijaarame jechuu miti.";
+  }catch(error){liveResult.textContent="Backend hin mirkanoofne: "+error.message+" URL API sirrii galchi; serverii immoo deploy godhi.";}
+  finally{liveCheck.disabled=false;}
+ });
+ actions.append(liveCheck);actions.append(liveResult);
+ showModuleMessage(title+" — fuulli hojii menu kanaa banameera. Tajaajila online mirkaneessuuf 'Mirkaneessi' cuqaasi.");
  workspace.scrollIntoView({behavior:"smooth",block:"start"});
 }
 const mainMenu=document.getElementById("mainMenu");
