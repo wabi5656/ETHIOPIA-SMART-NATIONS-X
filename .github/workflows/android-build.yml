@@ -70,6 +70,36 @@ jobs:
         working-directory: ${{ steps.project.outputs.project_dir }}
         run: gradle --no-daemon clean assembleDebug assembleRelease bundleRelease
 
+      - name: Report APK and AAB signing status
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        shell: bash
+        run: |
+          set -u
+          REPORT="$GITHUB_WORKSPACE/signing-report.txt"
+          APKSIGNER="$(find "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/build-tools" -type f -name apksigner 2>/dev/null | sort -V | tail -n 1)"
+          : > "$REPORT"
+          if [ -z "$APKSIGNER" ]; then
+            echo "APK signature check: NOT RUN (apksigner unavailable)" | tee -a "$REPORT"
+          else
+            while IFS= read -r APK; do
+              [ -n "$APK" ] || continue
+              if "$APKSIGNER" verify --verbose "$APK" >> "$REPORT" 2>&1; then
+                echo "SIGNED APK: $APK" | tee -a "$REPORT"
+              else
+                echo "UNSIGNED OR INVALID APK: $APK" | tee -a "$REPORT"
+              fi
+            done < <(find app/build/outputs/apk -type f -name '*.apk' | sort)
+          fi
+          while IFS= read -r AAB; do
+            [ -n "$AAB" ] || continue
+            if jarsigner -verify -strict "$AAB" >> "$REPORT" 2>&1; then
+              echo "SIGNED AAB: $AAB" | tee -a "$REPORT"
+            else
+              echo "UNSIGNED OR INVALID AAB: $AAB" | tee -a "$REPORT"
+            fi
+          done < <(find app/build/outputs/bundle -type f -name '*.aab' | sort)
+          cat "$REPORT"
+
       - name: Upload Android APK and Google Play AAB build
         uses: actions/upload-artifact@v4
         with:
@@ -78,5 +108,6 @@ jobs:
             android-source/**/build/outputs/apk/debug/*.apk
             android-source/**/build/outputs/apk/release/*.apk
             android-source/**/build/outputs/bundle/release/*.aab
+            signing-report.txt
           if-no-files-found: error
           retention-days: 14
