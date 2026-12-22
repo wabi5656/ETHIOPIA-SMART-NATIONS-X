@@ -122,7 +122,7 @@ app.get('/api/parent/dashboard', requireAuth, async (req, res) => {
     );
     const studentIds = linked.rows.map(student => student.id);
     if (!studentIds.length) return res.json({ students: [], attendance: [], grades: [] });
-    const [attendance, grades] = await Promise.all([
+    const [attendance, grades, conduct] = await Promise.all([
       pool.query(
         `SELECT student_id, attendance_date, session, status, note
          FROM attendance_records WHERE student_id=ANY($1::uuid[])
@@ -137,9 +137,14 @@ app.get('/api/parent/dashboard', requireAuth, async (req, res) => {
          WHERE sc.student_id=ANY($1::uuid[])
          ORDER BY a.academic_year DESC, a.assessment_date DESC NULLS LAST
          LIMIT 500`, [studentIds]
+      ),
+      pool.query(
+        `SELECT student_id, academic_year, term, record_type, category, description, event_date, source, created_at
+         FROM student_conduct_records WHERE student_id=ANY($1::uuid[])
+         ORDER BY academic_year DESC, event_date DESC, created_at DESC LIMIT 500`, [studentIds]
       )
     ]);
-    res.json({ students: linked.rows, attendance: attendance.rows, grades: grades.rows });
+    res.json({ students: linked.rows, attendance: attendance.rows, grades: grades.rows, conduct: conduct.rows });
   } catch {
     res.status(500).json({ error: 'Unable to load the parent dashboard.' });
   }
@@ -179,6 +184,115 @@ app.post('/api/uems/guardians/link', requireAuth, requireUemsAdmin, async (req, 
     res.status(201).json({ link: result.rows[0] });
   } catch {
     res.status(500).json({ error: 'Unable to link parent and student.' });
+  }
+});
+
+// Student conduct: verified records are visible to approved guardians and school administrators.
+app.post('/api/uems/conduct', requireAuth, requireUemsAdmin, async (req, res) => {
+  const { studentId, academicYear, term, recordType, category, description, eventDate } = req.body ?? {};
+  if (typeof studentId !== 'string' || !/^[0-9a-f-]{36}$/i.test(studentId) ||
+      typeof academicYear !== 'string' || academicYear.trim().length < 2 || academicYear.length > 20 ||
+      typeof term !== 'string' || term.trim().length < 1 || term.length > 30 ||
+      !['positive','concern'].includes(recordType) ||
+      typeof category !== 'string' || category.trim().length < 2 || category.length > 80 ||
+      typeof description !== 'string' || description.trim().length < 5 || description.length > 1200 ||
+      (eventDate !== undefined && eventDate !== null && (typeof eventDate !== 'string' || !isValidIsoDate(eventDate)))) {
+    return res.status(400).json({ error: 'Provide valid student, academic year, term, conduct type, category and factual description.' });
+  }
+  try {
+    const student = await pool.query('SELECT id FROM students WHERE id=$1', [studentId]);
+    if (!student.rowCount) return res.status(404).json({ error: 'Student not found.' });
+    const result = await pool.query(
+      `INSERT INTO student_conduct_records
+       (student_id, academic_year, term, record_type, category, description, event_date, source, recorded_by)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,'staff',$8)
+       RETURNING id, student_id, academic_year, term, record_type, category, description, event_date, source, created_at`,
+      [studentId, academicYear.trim(), term.trim(), recordType, category.trim(), description.trim(), eventDate || null, req.auth.sub]
+    );
+    if (recordType === 'concern') {
+      await pool.query(
+        `DELETE FROM student_conduct_records
+         WHERE student_id=$1 AND academic_year=$2 AND term=$3
+           AND record_type='positive' AND source='system'`,
+        [studentId, academicYear.trim(), term.trim()]
+      );
+    }
+    await pool.query(
+      'INSERT INTO audit_events (actor_user_id, event_type, details) VALUES ($1,$2,$3::jsonb)',
+      [req.auth.sub, 'uems_student_conduct_recorded', JSON.stringify({ studentId, academicYear, term, recordType, category })]
+    );
+    res.status(201).json({ record: result.rows[0] });
+  } catch {
+    res.status(500).json({ error: 'Unable to save student conduct record.' });
+  }
+});
+
+app.get('/api/uems/conduct', requireAuth, requireUemsAdmin, async (req, res) => {
+  const institutionId = typeof req.query.institutionId === 'string' ? req.query.institutionId : null;
+  try {
+    const result = await pool.query(
+      `SELECT c.id, c.student_id, s.student_code, s.full_name, s.grade, s.class_name,
+              c.academic_year, c.term, c.record_type, c.category, c.description,
+              c.event_date, c.source, c.created_at
+       FROM student_conduct_records c JOIN students s ON s.id=c.student_id
+       WHERE ($1::uuid IS NULL OR s.institution_id=$1)
+       ORDER BY c.academic_year DESC, c.event_date DESC NULLS LAST, s.full_name LIMIT 1000`,
+      [institutionId]
+    );
+    res.json({ records: result.rows, total: result.rowCount });
+  } catch {
+    res.status(500).json({ error: 'Unable to load student conduct records.' });
+  }
+});
+
+// Build a term report card and add a transparent system note only when no concern is recorded.
+app.get('/api/uems/report-card/:studentId', requireAuth, requireUemsAdmin, async (req, res) => {
+  const { academicYear, term } = req.query;
+  if (!/^[0-9a-f-]{36}$/i.test(req.params.studentId) ||
+      typeof academicYear !== 'string' || academicYear.length < 2 || academicYear.length > 20 ||
+      typeof term !== 'string' || term.length < 1 || term.length > 30) {
+    return res.status(400).json({ error: 'Student ID, academic year and term are required.' });
+  }
+  try {
+    const student = await pool.query(
+      `SELECT s.id, s.student_code, s.full_name, s.grade, s.class_name, i.name AS institution_name
+       FROM students s LEFT JOIN institutions i ON i.id=s.institution_id WHERE s.id=$1`,
+      [req.params.studentId]
+    );
+    if (!student.rowCount) return res.status(404).json({ error: 'Student not found.' });
+    await pool.query(
+      `INSERT INTO student_conduct_records
+       (student_id, academic_year, term, record_type, category, description, source)
+       SELECT $1,$2,$3,'positive','conduct_status',
+              'No negative conduct incident has been recorded for this term.',
+              'system'
+       WHERE NOT EXISTS (
+         SELECT 1 FROM student_conduct_records
+         WHERE student_id=$1 AND academic_year=$2 AND term=$3 AND record_type='concern'
+       )
+       ON CONFLICT DO NOTHING`,
+      [req.params.studentId, academicYear, term]
+    );
+    const [grades, conduct] = await Promise.all([
+      pool.query(
+        `SELECT a.subject, a.title, a.term, a.academic_year, sc.score, a.max_score,
+                round((sc.score/a.max_score)*100,2) AS percentage
+         FROM assessment_scores sc JOIN assessments a ON a.id=sc.assessment_id
+         WHERE sc.student_id=$1 AND a.academic_year=$2 AND a.term=$3
+         ORDER BY a.subject, a.title`,
+        [req.params.studentId, academicYear, term]
+      ),
+      pool.query(
+        `SELECT record_type, category, description, event_date, source, created_at
+         FROM student_conduct_records
+         WHERE student_id=$1 AND academic_year=$2 AND term=$3
+         ORDER BY event_date DESC NULLS LAST, created_at DESC`,
+        [req.params.studentId, academicYear, term]
+      )
+    ]);
+    res.json({ student: student.rows[0], academicYear, term, grades: grades.rows, conduct: conduct.rows });
+  } catch {
+    res.status(500).json({ error: 'Unable to build student report card.' });
   }
 });
 
