@@ -53,3 +53,35 @@ CREATE TABLE IF NOT EXISTS opportunities (
 );
 CREATE INDEX IF NOT EXISTS opportunities_public_idx ON opportunities (kind, created_at DESC) WHERE status = 'approved';
 CREATE INDEX IF NOT EXISTS opportunities_owner_idx ON opportunities (owner_user_id, created_at DESC);
+
+
+-- UEMS core institution and student registry
+CREATE TABLE IF NOT EXISTS institutions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  institution_code VARCHAR(40) NOT NULL UNIQUE,
+  name VARCHAR(180) NOT NULL,
+  region VARCHAR(100),
+  city VARCHAR(100),
+  institution_type VARCHAR(40) NOT NULL DEFAULT 'school',
+  status VARCHAR(20) NOT NULL DEFAULT 'active' CHECK (status IN ('active','inactive')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS institutions_name_idx ON institutions (name);
+
+CREATE TABLE IF NOT EXISTS students (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  student_code VARCHAR(40) NOT NULL UNIQUE,
+  full_name VARCHAR(180) NOT NULL,
+  institution_id UUID REFERENCES institutions(id) ON DELETE SET NULL,
+  grade VARCHAR(30),
+  class_name VARCHAR(80),
+  guardian_name VARCHAR(160),
+  guardian_phone VARCHAR(40),
+  status VARCHAR(20) NOT NULL DEFAULT 'active' CHECK (status IN ('active','transferred','graduated','inactive')),
+  created_by UUID REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS students_name_idx ON students (full_name);
+CREATE INDEX IF NOT EXISTS students_institution_idx ON students (institution_id, grade, class_name);
