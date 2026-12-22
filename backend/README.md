@@ -81,3 +81,10 @@ Apply `backend/db/migrations/005_teacher_conduct_access.sql` after migration 004
 - `GET /api/teacher/conduct-students` and `POST /api/teacher/conduct` enforce the per-student grant server-side.
 - Admins can list grants and revoke them. Every grant/revoke and teacher conduct write is audited.
 - A teacher needs an existing account; the account email entered by admin must match exactly.
+
+
+## Application owner — Super Admin
+
+The application owner is designated only by the server operator through the `SUPER_ADMIN_EMAIL` environment variable. Set it to the verified owner account email (normalized to lowercase); for this deployment the intended value is `haqaf24@gmail.com`. The account must first exist and the owner must sign in using their own existing password. The API then issues the `admin` role for that exact email and `/api/me` reports `isSuperAdmin: true`. Public registration cannot grant this role, and changing the email requires operator access to the deployment environment. Do not put passwords, JWT secrets, or database credentials in source control or chat.
+
+This is prepared in source code only. It does not grant access to a live service until the responsible deployment operator sets `SUPER_ADMIN_EMAIL` in the backend's secret/environment settings and redeploys the API. Confirm the account email is verified before enabling it. The role provides administrator permissions already implemented by the API; it does not make unfinished catalogue modules operational or bypass required database migrations.
