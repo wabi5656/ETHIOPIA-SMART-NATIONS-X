@@ -56,16 +56,23 @@ jobs:
           grep -qxF 'android.useAndroidX=true' gradle.properties || echo 'android.useAndroidX=true' >> gradle.properties
           grep -qxF 'android.enableJetifier=true' gradle.properties || echo 'android.enableJetifier=true' >> gradle.properties
 
-      - name: Build debug and release APKs
+      - name: Validate Android project configuration
         working-directory: ${{ steps.project.outputs.project_dir }}
-        run: gradle --no-daemon assembleDebug assembleRelease bundleRelease
+        run: |
+          gradle --no-daemon tasks --all
+          test -f app/src/main/AndroidManifest.xml
+
+      - name: Build debug APK, release APK and Google Play bundle
+        working-directory: ${{ steps.project.outputs.project_dir }}
+        run: gradle --no-daemon clean assembleDebug assembleRelease bundleRelease
 
       - name: Upload Android APK and Google Play AAB build
         uses: actions/upload-artifact@v4
         with:
-          name: ETHIOPIA-SMART-NATIONS-X-android-builds
+          name: ETHIOPIA-SMART-NATIONS-X-android-apk-aab
           path: |
             android-source/**/build/outputs/apk/debug/*.apk
+            android-source/**/build/outputs/apk/release/*.apk
             android-source/**/build/outputs/bundle/release/*.aab
           if-no-files-found: error
           retention-days: 14
