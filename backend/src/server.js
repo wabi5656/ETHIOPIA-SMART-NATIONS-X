@@ -1,3 +1,4 @@
+import { moduleCatalog } from './modules.js';
 import 'dotenv/config';
 import express from 'express';
 import helmet from 'helmet';
@@ -82,17 +83,22 @@ app.get('/api/me', requireAuth, async (req, res) => {
   res.json({ user: result.rows[0] });
 });
 
-app.get('/api/modules', (_req, res) => {
-  res.json({ modules: [
-    { id: 'business', name: 'Business & Marketplace', status: 'api-foundation' },
-    { id: 'employment', name: 'Employment & Skills', status: 'api-foundation' },
-    { id: 'education', name: 'Education', status: 'api-foundation' },
-    { id: 'health', name: 'Health Information', status: 'planned' },
-    { id: 'agriculture', name: 'Agriculture', status: 'api-foundation' },
-    { id: 'government', name: 'Digital Government', status: 'planned' }
-  ] });
+app.get('/api/modules', (req, res) => {
+  const group = typeof req.query.group === 'string' ? req.query.group : null;
+  if (group && !['national', 'system', 'uems'].includes(group)) {
+    return res.status(400).json({ error: 'Unsupported module group.' });
+  }
+  const modules = group ? moduleCatalog.filter(item => item.group === group) : moduleCatalog;
+  res.json({
+    total: modules.length,
+    groups: [
+      { id: 'national', name: 'Dameewwan Biyyaalessaa A–Z', total: 28 },
+      { id: 'system', name: 'Bulchiinsa Sirnaa', total: 22 },
+      { id: 'uems', name: 'Meeshaalee Barnootaa UEMS X', total: 23 }
+    ],
+    modules
+  });
 });
-
 
 const allowedModules = new Set(['business', 'employment', 'education', 'health', 'agriculture', 'government']);
 
