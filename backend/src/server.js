@@ -12,6 +12,13 @@ const app = express();
 const port = Number(process.env.PORT || 8080);
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : undefined });
 const jwtSecret = process.env.JWT_SECRET;
+const superAdminEmail = String(process.env.SUPER_ADMIN_EMAIL || '').trim().toLowerCase();
+
+function effectiveRole(user) {
+  return superAdminEmail && String(user.email || '').trim().toLowerCase() === superAdminEmail
+    ? 'admin'
+    : user.role;
+}
 
 function isValidIsoDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -64,8 +71,9 @@ app.post('/api/auth/login', async (req, res) => {
     const user = result.rows[0];
     if (!user || !(await bcrypt.compare(password, user.password_hash))) return res.status(401).json({ error: 'Invalid email or password.' });
     if (!jwtSecret || jwtSecret.length < 32) return res.status(503).json({ error: 'Authentication is not configured by the operator.' });
-    const token = jwt.sign({ sub: user.id, role: user.role }, jwtSecret, { expiresIn: '2h', issuer: 'esnx-api', audience: 'esnx-client' });
-    res.json({ token, expiresIn: 7200, user: { id: user.id, name: user.name, email: user.email, role: user.role, language: user.language } });
+    const role = effectiveRole(user);
+    const token = jwt.sign({ sub: user.id, role }, jwtSecret, { expiresIn: '2h', issuer: 'esnx-api', audience: 'esnx-client' });
+    res.json({ token, expiresIn: 7200, user: { id: user.id, name: user.name, email: user.email, role, isSuperAdmin: role === 'admin' && superAdminEmail === String(user.email).trim().toLowerCase(), language: user.language } });
   } catch {
     res.status(500).json({ error: 'Unable to sign in.' });
   }
@@ -86,7 +94,9 @@ function requireAuth(req, res, next) {
 app.get('/api/me', requireAuth, async (req, res) => {
   const result = await pool.query('SELECT id, name, email, role, language, created_at FROM users WHERE id = $1', [req.auth.sub]);
   if (!result.rowCount) return res.status(404).json({ error: 'Account not found.' });
-  res.json({ user: result.rows[0] });
+  const user = result.rows[0];
+  const role = effectiveRole(user);
+  res.json({ user: { ...user, role, isSuperAdmin: role === 'admin' && superAdminEmail === String(user.email).trim().toLowerCase() } });
 });
 
 app.get('/api/modules', (req, res) => {
