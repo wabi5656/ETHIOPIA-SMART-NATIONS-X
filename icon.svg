@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="96" fill="#07152e"/>
+<path d="M256 54 420 145v222L256 458 92 367V145Z" fill="#0753a5" stroke="#ffd34e" stroke-width="14"/>
+<path d="M256 116 365 177v158l-109 61-109-61V177Z" fill="#07152e" stroke="#ffd34e" stroke-width="9"/>
+<text x="256" y="257" text-anchor="middle" font-family="Arial,sans-serif" font-size="82" font-weight="700" fill="#ffd34e">X</text>
+<text x="256" y="318" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#fff">ETHIOPIA</text>
+</svg>
