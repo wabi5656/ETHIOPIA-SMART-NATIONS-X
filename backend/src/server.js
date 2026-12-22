@@ -107,12 +107,80 @@ app.get('/api/modules', (req, res) => {
 });
 
 
+// Parent portal: only administrator-approved guardian/student links are visible.
+app.get('/api/parent/dashboard', requireAuth, async (req, res) => {
+  try {
+    const linked = await pool.query(
+      `SELECT s.id, s.student_code, s.full_name, s.grade, s.class_name, s.status,
+              i.name AS institution_name, sg.relationship
+       FROM student_guardians sg
+       JOIN students s ON s.id=sg.student_id
+       LEFT JOIN institutions i ON i.id=s.institution_id
+       WHERE sg.guardian_user_id=$1 AND sg.status='approved'
+       ORDER BY s.full_name`,
+      [req.auth.sub]
+    );
+    const studentIds = linked.rows.map(student => student.id);
+    if (!studentIds.length) return res.json({ students: [], attendance: [], grades: [] });
+    const [attendance, grades] = await Promise.all([
+      pool.query(
+        `SELECT student_id, attendance_date, session, status, note
+         FROM attendance_records WHERE student_id=ANY($1::uuid[])
+         ORDER BY attendance_date DESC LIMIT 300`, [studentIds]
+      ),
+      pool.query(
+        `SELECT sc.student_id, a.subject, a.title, a.term, a.academic_year,
+                sc.score, a.max_score,
+                round((sc.score / a.max_score) * 100, 2) AS percentage
+         FROM assessment_scores sc
+         JOIN assessments a ON a.id=sc.assessment_id
+         WHERE sc.student_id=ANY($1::uuid[])
+         ORDER BY a.academic_year DESC, a.assessment_date DESC NULLS LAST
+         LIMIT 500`, [studentIds]
+      )
+    ]);
+    res.json({ students: linked.rows, attendance: attendance.rows, grades: grades.rows });
+  } catch {
+    res.status(500).json({ error: 'Unable to load the parent dashboard.' });
+  }
+});
+
 function requireUemsAdmin(req, res, next) {
   if (!['admin', 'moderator'].includes(req.auth?.role)) {
     return res.status(403).json({ error: 'UEMS administrator permission required.' });
   }
   next();
 }
+
+app.post('/api/uems/guardians/link', requireAuth, requireUemsAdmin, async (req, res) => {
+  const { parentEmail, studentId, relationship = 'parent' } = req.body ?? {};
+  if (typeof parentEmail !== 'string' || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(parentEmail) ||
+      typeof studentId !== 'string' || !/^[0-9a-f-]{36}$/i.test(studentId) ||
+      typeof relationship !== 'string' || relationship.trim().length < 2 || relationship.length > 40) {
+    return res.status(400).json({ error: 'Provide a valid parent email, student ID and relationship.' });
+  }
+  try {
+    const guardian = await pool.query('SELECT id FROM users WHERE email=lower($1)', [parentEmail.trim()]);
+    if (!guardian.rowCount) return res.status(404).json({ error: 'Parent account not found. Ask the parent to create an account first.' });
+    const student = await pool.query('SELECT id FROM students WHERE id=$1', [studentId]);
+    if (!student.rowCount) return res.status(404).json({ error: 'Student not found.' });
+    const result = await pool.query(
+      `INSERT INTO student_guardians (guardian_user_id, student_id, relationship, status, approved_by)
+       VALUES ($1,$2,$3,'approved',$4)
+       ON CONFLICT (guardian_user_id, student_id)
+       DO UPDATE SET relationship=EXCLUDED.relationship, status='approved', approved_by=EXCLUDED.approved_by, updated_at=now()
+       RETURNING guardian_user_id, student_id, relationship, status`,
+      [guardian.rows[0].id, studentId, relationship.trim(), req.auth.sub]
+    );
+    await pool.query(
+      'INSERT INTO audit_events (actor_user_id, event_type, details) VALUES ($1,$2,$3::jsonb)',
+      [req.auth.sub, 'uems_guardian_link_approved', JSON.stringify({ guardianUserId: guardian.rows[0].id, studentId })]
+    );
+    res.status(201).json({ link: result.rows[0] });
+  } catch {
+    res.status(500).json({ error: 'Unable to link parent and student.' });
+  }
+});
 
 app.get('/api/uems/institutions', requireAuth, requireUemsAdmin, async (_req, res) => {
   try {
