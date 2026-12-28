@@ -4,7 +4,8 @@ import App from './App.tsx';
 import './index.css';
 
 // GitHub Pages routes API requests to the Render backend; Render remains same-origin.
-  const apiBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+  let apiBase = import.meta.env.VITE_API_BASE_URL || '';
+  while (apiBase.endsWith('/')) apiBase = apiBase.slice(0, -1);
   if (apiBase) {
     const nativeFetch = window.fetch.bind(window);
     window.fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
