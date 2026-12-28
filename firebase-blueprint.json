@@ -1,0 +1,326 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Role-based administrator record keyed by Firebase Auth UID with active status and role hierarchy (superadmin or admin).",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Administrator email address.",
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "enum": ["superadmin", "admin"],
+          "description": "Privilege tier: superadmin or authorized admin."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the administrator currently has access."
+        },
+        "invitedBy": {
+          "type": "string",
+          "description": "UID of the Super Admin who granted access.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin status was last modified."
+        }
+      },
+      "required": ["email", "role", "active", "createdAt"]
+    },
+    "StorageRecord": {
+      "title": "StorageRecord",
+      "description": "Admin-managed cloud document with shared access list, creator/editor tracking, and immutable backup protection.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the record owner (immutable after creation).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the stored record.",
+          "maxLength": 200
+        },
+        "content": {
+          "type": "string",
+          "description": "Text body of the stored record.",
+          "maxLength": 50000
+        },
+        "sharedWith": {
+          "type": "array",
+          "description": "Bounded list (max 20) of authorized admin UIDs permitted to view/edit this record."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin who last created or edited the record.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest save."
+        }
+      },
+      "required": ["ownerUid", "title", "content", "sharedWith", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "BackupEntry": {
+      "title": "BackupEntry",
+      "description": "Immutable snapshot written atomically inside a Firestore transaction before Super Admin deletes a record.",
+      "type": "object",
+      "properties": {
+        "originalId": {
+          "type": "string",
+          "description": "Document ID of the deleted record.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "record": {
+          "type": "object",
+          "description": "Snapshot map of the original record data."
+        },
+        "deletedBy": {
+          "type": "string",
+          "description": "Super Admin UID who executed the deletion.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "deletedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the backup was created."
+        }
+      },
+      "required": ["originalId", "record", "deletedBy", "deletedAt"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Immutable administrator activity history record.",
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "description": "Event action code (e.g. RECORD_CREATED, RECORD_UPDATED, RECORD_DELETED, RECORD_RESTORED, ADMIN_ADDED, ADMIN_INVITED, ADMIN_DISABLED).",
+          "maxLength": 80
+        },
+        "recordId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "backupId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "targetUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "targetEmail": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "performedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["action", "performedBy", "createdAt"]
+    },
+    "AdminInvitation": {
+      "title": "AdminInvitation",
+      "description": "SHA-256 hashed invitation created by Super Admin (24h expiry, revocable).",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "codeHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "invitedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "number"
+        }
+      },
+      "required": ["email", "role", "codeHash", "invitedBy", "active", "createdAt", "expiresAt"]
+    },
+    "StudentRecord": {
+      "title": "StudentRecord",
+      "description": "Permanently persisted online student registration record protected against unauthorized deletion (Super Admin only).",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner/admin who saved the student record.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentCode": {
+          "type": "string",
+          "description": "Unique student registration code.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Student full legal name.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "gradeLevel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "section": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "Probation", "Graduated", "Suspended", "Archived"]
+        },
+        "schoolId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "payloadJson": {
+          "type": "string",
+          "description": "Serialized student record metadata (excluding large unverified binaries).",
+          "maxLength": 65000
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerUid", "studentCode", "fullName", "gradeLevel", "section", "status", "schoolId", "payloadJson", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "MenuPermissionPolicy": {
+      "title": "MenuPermissionPolicy",
+      "description": "Cloud backup/sync snapshot of Master Admin Menu Control permissions managed strictly by Super Admin.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "description": "Monotonic menu permission version number."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "payloadJson": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["version", "updatedBy", "updatedByUid", "summary", "payloadJson", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Super Admin & Authorized Admin role records."
+    },
+    "/records/{recordId}": {
+      "schema": { "$ref": "#/entities/StorageRecord" },
+      "description": "Main database for Super Admin and Authorized Admin records with sharedWith access control."
+    },
+    "/backups/{backupId}": {
+      "schema": { "$ref": "#/entities/BackupEntry" },
+      "description": "Immutable Super Admin backup snapshots written before deleting records."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Immutable Super Admin activity and security history."
+    },
+    "/invitations/{inviteId}": {
+      "schema": { "$ref": "#/entities/AdminInvitation" },
+      "description": "SHA-256 hashed 24-hour admin invitations managed by Super Admin."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentRecord" },
+      "description": "Permanent online cloud student registry. Readable/writable by verified admins, deletable strictly by Super Admin."
+    },
+    "/menuPermissionPolicies/{policyId}": {
+      "schema": { "$ref": "#/entities/MenuPermissionPolicy" },
+      "description": "Super Admin Menu Control cloud sync snapshots. Writable strictly by Super Admin."
+    }
+  }
+}

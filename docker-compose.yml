@@ -1,0 +1,134 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: uemsx-postgres
+    environment:
+      POSTGRES_DB: uems_x
+      POSTGRES_USER: uems_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - uemsx_pgdata:/var/lib/postgresql/data
+      - ./server/sql/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./server/sql/migrations/001_uems_x_phase1.sql:/docker-entrypoint-initdb.d/02_001_uems_x_phase1.sql:ro
+      - ./server/sql/migrations/002_uems_x_phase2.sql:/docker-entrypoint-initdb.d/03_002_uems_x_phase2.sql:ro
+      - ./server/sql/migrations/003_esnx_phase1.sql:/docker-entrypoint-initdb.d/04_003_esnx_phase1.sql:ro
+      - ./server/sql/migrations/004_esnx_az_innovation.sql:/docker-entrypoint-initdb.d/05_004_esnx_az_innovation.sql:ro
+      - ./server/sql/migrations/005_esnx_multilingual_callx.sql:/docker-entrypoint-initdb.d/06_005_esnx_multilingual_callx.sql:ro
+      - ./server/sql/migrations/006_esnx_phase1_unified_ecosystem.sql:/docker-entrypoint-initdb.d/07_006_esnx_phase1_unified_ecosystem.sql:ro
+      - ./server/sql/migrations/007_uems_academic_hierarchy_governance.sql:/docker-entrypoint-initdb.d/08_007_uems_academic_hierarchy_governance.sql:ro
+      - ./server/sql/migrations/008_exam_administration_attempts.sql:/docker-entrypoint-initdb.d/09_008_exam_administration_attempts.sql:ro
+      - ./server/sql/migrations/009_uems_national_and_fayida_koo.sql:/docker-entrypoint-initdb.d/10_009_uems_national_and_fayida_koo.sql:ro
+      - ./server/sql/migrations/010_identity_cert_and_smart_attendance.sql:/docker-entrypoint-initdb.d/11_010_identity_cert_and_smart_attendance.sql:ro
+      - ./server/sql/migrations/011_uems_infinity_phase1.sql:/docker-entrypoint-initdb.d/12_011_uems_infinity_phase1.sql:ro
+      - ./server/sql/migrations/012_uems_global_super_governance.sql:/docker-entrypoint-initdb.d/13_012_uems_global_super_governance.sql:ro
+      - ./server/sql/migrations/013_uwb_sensor_attendance.sql:/docker-entrypoint-initdb.d/14_013_uwb_sensor_attendance.sql:ro
+      - ./server/sql/migrations/014_uems_x_super_ecosystem.sql:/docker-entrypoint-initdb.d/15_014_uems_x_super_ecosystem.sql:ro
+      - ./server/sql/migrations/015_uems_global_network.sql:/docker-entrypoint-initdb.d/16_015_uems_global_network.sql:ro
+      - ./server/sql/migrations/016_uems_enterprise_upgrade.sql:/docker-entrypoint-initdb.d/17_016_uems_enterprise_upgrade.sql:ro
+      - ./server/sql/migrations/017_esnx_prosperity_and_ai_ops.sql:/docker-entrypoint-initdb.d/18_017_esnx_prosperity_and_ai_ops.sql:ro
+      - ./server/sql/migrations/018_app_state_persistence.sql:/docker-entrypoint-initdb.d/19_018_app_state_persistence.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U uems_admin -d uems_x"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: uemsx-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - uemsx_redis:/data
+
+  minio:
+    image: minio/minio:latest
+    container_name: uemsx-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - uemsx_minio:/data
+
+  fastapi-backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: esnx-fastapi-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      STRICT_PRODUCTION_SECRETS: ${STRICT_PRODUCTION_SECRETS:-true}
+      DATABASE_URL: postgresql+psycopg://uems_admin:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/uems_x
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-}
+      REFRESH_SECRET: ${REFRESH_SECRET:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      FAYDA_API_URL: ${FAYDA_API_URL:-}
+      FAYDA_CLIENT_ID: ${FAYDA_CLIENT_ID:-}
+      ENABLE_AUDIT_LOG: ${ENABLE_AUDIT_LOG:-true}
+      ENABLE_AUTOMATIC_BACKUP: ${ENABLE_AUTOMATIC_BACKUP:-true}
+      ENABLE_STUDENT_PROTECTION: ${ENABLE_STUDENT_PROTECTION:-true}
+      ENABLE_SOFT_DELETE: ${ENABLE_SOFT_DELETE:-true}
+      REQUIRE_ADMIN_APPROVAL: ${REQUIRE_ADMIN_APPROVAL:-true}
+      REQUIRE_MFA_FOR_DELETION: ${REQUIRE_MFA_FOR_DELETION:-true}
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  uemsx-app:
+    build:
+      context: .
+      dockerfile: frontend.Dockerfile
+    container_name: uemsx-web-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      fastapi-backend:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      APP_NAME: ${APP_NAME:-ETHIOPIA_SMART_NATIONS_X}
+      APP_ENV: ${APP_ENV:-production}
+      STRICT_PRODUCTION_SECRETS: ${STRICT_PRODUCTION_SECRETS:-true}
+      DATABASE_URL: postgresql://uems_admin:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/uems_x
+      REDIS_URL: redis://redis:6379
+      MINIO_ENDPOINT: http://minio:9000
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      JWT_SECRET: ${JWT_SECRET:-}
+      REFRESH_SECRET: ${REFRESH_SECRET:-}
+      UEMS_ADMIN_PASSCODE: ${UEMS_ADMIN_PASSCODE:-}
+      UEMS_FIELD_ENCRYPTION_KEY: ${UEMS_FIELD_ENCRYPTION_KEY:-}
+      UEMS_NID_HMAC_PEPPER: ${UEMS_NID_HMAC_PEPPER:-}
+      FAYDA_API_URL: ${FAYDA_API_URL:-}
+      FAYDA_CLIENT_ID: ${FAYDA_CLIENT_ID:-}
+      TELECOM_SIP_GATEWAY_URL: ${TELECOM_SIP_GATEWAY_URL:-}
+      ENABLE_AUDIT_LOG: ${ENABLE_AUDIT_LOG:-true}
+      ENABLE_AUTOMATIC_BACKUP: ${ENABLE_AUTOMATIC_BACKUP:-true}
+      ENABLE_STUDENT_PROTECTION: ${ENABLE_STUDENT_PROTECTION:-true}
+      ENABLE_SOFT_DELETE: ${ENABLE_SOFT_DELETE:-true}
+      REQUIRE_ADMIN_APPROVAL: ${REQUIRE_ADMIN_APPROVAL:-true}
+      REQUIRE_MFA_FOR_DELETION: ${REQUIRE_MFA_FOR_DELETION:-true}
+    volumes:
+      - uemsx_appdata:/app/data
+    ports:
+      - "3000:3000"
+
+volumes:
+  uemsx_pgdata:
+  uemsx_redis:
+  uemsx_minio:
+  uemsx_appdata:

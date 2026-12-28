@@ -1,0 +1,1828 @@
+{
+  "archiveName": "all-this-application-ZIP.zip",
+  "projectName": "ETHIOPIA SMART NATIONS X",
+  "layout": "root",
+  "generatedAt": "2026-12-28T07:22:24.182Z",
+  "sourceFileCount": 354,
+  "generatedDocCount": 3,
+  "totalPackagedFiles": 359,
+  "totalUncompressedBytes": 15430696,
+  "excludedForSecurity": [
+    "node_modules/",
+    "dist/",
+    "dev-dist/",
+    ".git/",
+    "data/ (live database & private backups)",
+    ".env / private keys / service accounts",
+    "temporary uploaded screenshot/paste logs"
+  ],
+  "categories": [
+    {
+      "name": "Frontend (React + TypeScript + Tailwind)",
+      "count": 143,
+      "bytes": 5061222
+    },
+    {
+      "name": "Backend (Express + Security + APIs)",
+      "count": 81,
+      "bytes": 2210190
+    },
+    {
+      "name": "Platform Extensions",
+      "count": 53,
+      "bytes": 292099
+    },
+    {
+      "name": "Automated Test Suites",
+      "count": 33,
+      "bytes": 419341
+    },
+    {
+      "name": "Root Config & Infrastructure",
+      "count": 26,
+      "bytes": 293163
+    },
+    {
+      "name": "Documentation",
+      "count": 10,
+      "bytes": 34207
+    },
+    {
+      "name": "PWA Assets & Icons",
+      "count": 8,
+      "bytes": 7120474
+    }
+  ],
+  "files": [
+    {
+      "path": ".dockerignore",
+      "category": "Root Config & Infrastructure",
+      "bytes": 214
+    },
+    {
+      "path": ".env.example",
+      "category": "Root Config & Infrastructure",
+      "bytes": 3002
+    },
+    {
+      "path": ".github/workflows/android-apk.yml",
+      "category": "Root Config & Infrastructure",
+      "bytes": 3216
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "category": "Root Config & Infrastructure",
+      "bytes": 1259
+    },
+    {
+      "path": ".github/workflows/deploy.yml",
+      "category": "Root Config & Infrastructure",
+      "bytes": 2155
+    },
+    {
+      "path": ".gitignore",
+      "category": "Root Config & Infrastructure",
+      "bytes": 469
+    },
+    {
+      "path": "backend/app/__init__.py",
+      "category": "Platform Extensions",
+      "bytes": 32
+    },
+    {
+      "path": "backend/app/adapters/fayda_adapter.py",
+      "category": "Platform Extensions",
+      "bytes": 2778
+    },
+    {
+      "path": "backend/app/adapters/nsid_adapter.py",
+      "category": "Platform Extensions",
+      "bytes": 1401
+    },
+    {
+      "path": "backend/app/core/config.py",
+      "category": "Platform Extensions",
+      "bytes": 3985
+    },
+    {
+      "path": "backend/app/core/database.py",
+      "category": "Platform Extensions",
+      "bytes": 24200
+    },
+    {
+      "path": "backend/app/core/security.py",
+      "category": "Platform Extensions",
+      "bytes": 5356
+    },
+    {
+      "path": "backend/app/main.py",
+      "category": "Platform Extensions",
+      "bytes": 1313
+    },
+    {
+      "path": "backend/app/routers/admin.py",
+      "category": "Platform Extensions",
+      "bytes": 2017
+    },
+    {
+      "path": "backend/app/routers/auth.py",
+      "category": "Platform Extensions",
+      "bytes": 29165
+    },
+    {
+      "path": "backend/app/routers/communication.py",
+      "category": "Platform Extensions",
+      "bytes": 4799
+    },
+    {
+      "path": "backend/app/routers/education.py",
+      "category": "Platform Extensions",
+      "bytes": 10805
+    },
+    {
+      "path": "backend/app/routers/health.py",
+      "category": "Platform Extensions",
+      "bytes": 1103
+    },
+    {
+      "path": "backend/app/routers/identity.py",
+      "category": "Platform Extensions",
+      "bytes": 3922
+    },
+    {
+      "path": "backend/app/routers/notifications.py",
+      "category": "Platform Extensions",
+      "bytes": 1565
+    },
+    {
+      "path": "backend/app/routers/passport.py",
+      "category": "Platform Extensions",
+      "bytes": 3154
+    },
+    {
+      "path": "backend/app/routers/users.py",
+      "category": "Platform Extensions",
+      "bytes": 4126
+    },
+    {
+      "path": "backend/app/services/passport_service.py",
+      "category": "Platform Extensions",
+      "bytes": 3030
+    },
+    {
+      "path": "backend/Dockerfile",
+      "category": "Platform Extensions",
+      "bytes": 788
+    },
+    {
+      "path": "backend/migrations/001_initial_schema.sql",
+      "category": "Platform Extensions",
+      "bytes": 226
+    },
+    {
+      "path": "backend/migrations/002_safety_evidence_and_device_protect.sql",
+      "category": "Platform Extensions",
+      "bytes": 9931
+    },
+    {
+      "path": "backend/migrations/003_life_engine_and_job_radar.sql",
+      "category": "Platform Extensions",
+      "bytes": 9869
+    },
+    {
+      "path": "backend/migrations/004_universal_transit_auto_fare.sql",
+      "category": "Platform Extensions",
+      "bytes": 12557
+    },
+    {
+      "path": "backend/migrations/005_cost_of_living_and_tenant_protection.sql",
+      "category": "Platform Extensions",
+      "bytes": 15911
+    },
+    {
+      "path": "backend/migrations/006_global_smart_mobility_v10.sql",
+      "category": "Platform Extensions",
+      "bytes": 7024
+    },
+    {
+      "path": "backend/migrations/007_smart_education_v12_and_radar_v13.sql",
+      "category": "Platform Extensions",
+      "bytes": 14991
+    },
+    {
+      "path": "backend/migrations/008_safety_radar_v135_and_qr_attendance.sql",
+      "category": "Platform Extensions",
+      "bytes": 8824
+    },
+    {
+      "path": "backend/migrations/009_school_intelligence_v2_and_esnx_v3.sql",
+      "category": "Platform Extensions",
+      "bytes": 9786
+    },
+    {
+      "path": "backend/migrations/010_menu_permissions.sql",
+      "category": "Platform Extensions",
+      "bytes": 2174
+    },
+    {
+      "path": "backend/migrations/011_smart_mark_list.sql",
+      "category": "Platform Extensions",
+      "bytes": 2338
+    },
+    {
+      "path": "backend/requirements.txt",
+      "category": "Platform Extensions",
+      "bytes": 199
+    },
+    {
+      "path": "backend/tests/test_api_v1.py",
+      "category": "Platform Extensions",
+      "bytes": 7464
+    },
+    {
+      "path": "BUILD-APK-AFAAN-OROMOO.md",
+      "category": "Root Config & Infrastructure",
+      "bytes": 1380
+    },
+    {
+      "path": "bun.lock",
+      "category": "Root Config & Infrastructure",
+      "bytes": 214741
+    },
+    {
+      "path": "CROSS_PLATFORM_PWA_GUIDE.md",
+      "category": "Root Config & Infrastructure",
+      "bytes": 1573
+    },
+    {
+      "path": "docker-compose.yml",
+      "category": "Root Config & Infrastructure",
+      "bytes": 6287
+    },
+    {
+      "path": "Dockerfile",
+      "category": "Root Config & Infrastructure",
+      "bytes": 1028
+    },
+    {
+      "path": "docs/ADMIN_GUIDE.md",
+      "category": "Documentation",
+      "bytes": 2071
+    },
+    {
+      "path": "docs/API.md",
+      "category": "Documentation",
+      "bytes": 3983
+    },
+    {
+      "path": "docs/BACKEND_ARCHITECTURE_OM.md",
+      "category": "Documentation",
+      "bytes": 2647
+    },
+    {
+      "path": "docs/DEPLOYMENT_GUIDE_EN_OM.md",
+      "category": "Documentation",
+      "bytes": 4731
+    },
+    {
+      "path": "docs/DEPLOYMENT.md",
+      "category": "Documentation",
+      "bytes": 2785
+    },
+    {
+      "path": "docs/INSTALLATION.md",
+      "category": "Documentation",
+      "bytes": 2974
+    },
+    {
+      "path": "docs/NATIONAL_OPERATIONS_API.md",
+      "category": "Documentation",
+      "bytes": 1965
+    },
+    {
+      "path": "docs/SECURITY_AND_PRIVACY.md",
+      "category": "Documentation",
+      "bytes": 2757
+    },
+    {
+      "path": "docs/UEMS_GLOBAL_GOVERNANCE.md",
+      "category": "Documentation",
+      "bytes": 4408
+    },
+    {
+      "path": "docs/UEMS_INFINITY_PHASE1.md",
+      "category": "Documentation",
+      "bytes": 5886
+    },
+    {
+      "path": "eslint.config.mjs",
+      "category": "Root Config & Infrastructure",
+      "bytes": 221
+    },
+    {
+      "path": "firebase-applet-config.json",
+      "category": "Root Config & Infrastructure",
+      "bytes": 564
+    },
+    {
+      "path": "firebase-blueprint.json",
+      "category": "Root Config & Infrastructure",
+      "bytes": 10595
+    },
+    {
+      "path": "firestore.rules",
+      "category": "Root Config & Infrastructure",
+      "bytes": 16900
+    },
+    {
+      "path": "frontend.Dockerfile",
+      "category": "Root Config & Infrastructure",
+      "bytes": 1038
+    },
+    {
+      "path": "index.html",
+      "category": "Root Config & Infrastructure",
+      "bytes": 2292
+    },
+    {
+      "path": "INSTALLATION.md",
+      "category": "Root Config & Infrastructure",
+      "bytes": 1752
+    },
+    {
+      "path": "metadata.json",
+      "category": "Root Config & Infrastructure",
+      "bytes": 337
+    },
+    {
+      "path": "mobile/android/app/build.gradle.kts",
+      "category": "Platform Extensions",
+      "bytes": 1213
+    },
+    {
+      "path": "mobile/android/app/src/main/AndroidManifest.xml",
+      "category": "Platform Extensions",
+      "bytes": 788
+    },
+    {
+      "path": "mobile/android/app/src/main/java/et/gov/esnx/MainActivity.kt",
+      "category": "Platform Extensions",
+      "bytes": 25628
+    },
+    {
+      "path": "mobile/android/build.gradle.kts",
+      "category": "Platform Extensions",
+      "bytes": 217
+    },
+    {
+      "path": "mobile/android/settings.gradle.kts",
+      "category": "Platform Extensions",
+      "bytes": 328
+    },
+    {
+      "path": "mobile/flutter_infinity_client/lib/main.dart",
+      "category": "Platform Extensions",
+      "bytes": 1971
+    },
+    {
+      "path": "mobile/flutter_infinity_client/lib/screens/global_governance_screen.dart",
+      "category": "Platform Extensions",
+      "bytes": 5096
+    },
+    {
+      "path": "mobile/flutter_infinity_client/lib/screens/smart_mark_entry_screen.dart",
+      "category": "Platform Extensions",
+      "bytes": 4139
+    },
+    {
+      "path": "mobile/flutter_infinity_client/lib/screens/universal_registration_screen.dart",
+      "category": "Platform Extensions",
+      "bytes": 4201
+    },
+    {
+      "path": "mobile/flutter_infinity_client/pubspec.yaml",
+      "category": "Platform Extensions",
+      "bytes": 375
+    },
+    {
+      "path": "mobile/flutter_smart_attendance/lib/screens/smart_attendance_screen.dart",
+      "category": "Platform Extensions",
+      "bytes": 5445
+    },
+    {
+      "path": "mobile/flutter_smart_attendance/lib/services/ble_proximity_service.dart",
+      "category": "Platform Extensions",
+      "bytes": 5790
+    },
+    {
+      "path": "mobile/flutter_smart_attendance/pubspec.yaml",
+      "category": "Platform Extensions",
+      "bytes": 470
+    },
+    {
+      "path": "package.json",
+      "category": "Root Config & Infrastructure",
+      "bytes": 1853
+    },
+    {
+      "path": "public/apple-touch-icon.png",
+      "category": "PWA Assets & Icons",
+      "bytes": 1178
+    },
+    {
+      "path": "public/assets/aistudio/file_000000000b5c82118434dcb06f6d34f0_404c6862.png",
+      "category": "PWA Assets & Icons",
+      "bytes": 2577859
+    },
+    {
+      "path": "public/assets/aistudio/file_000000008da48211be1a1d798205a4f2_dcf0d3a2.png",
+      "category": "PWA Assets & Icons",
+      "bytes": 2599084
+    },
+    {
+      "path": "public/assets/aistudio/file_00000000b4bc8210a49c592c118d959a_e937e41e.png",
+      "category": "PWA Assets & Icons",
+      "bytes": 1929546
+    },
+    {
+      "path": "public/icon.svg",
+      "category": "PWA Assets & Icons",
+      "bytes": 476
+    },
+    {
+      "path": "public/pwa-192x192.png",
+      "category": "PWA Assets & Icons",
+      "bytes": 1328
+    },
+    {
+      "path": "public/pwa-512x512.png",
+      "category": "PWA Assets & Icons",
+      "bytes": 5853
+    },
+    {
+      "path": "public/pwa-maskable-512x512.png",
+      "category": "PWA Assets & Icons",
+      "bytes": 5150
+    },
+    {
+      "path": "README.md",
+      "category": "Root Config & Infrastructure",
+      "bytes": 4085
+    },
+    {
+      "path": "scripts/auto-deploy.sh",
+      "category": "Root Config & Infrastructure",
+      "bytes": 6722
+    },
+    {
+      "path": "security_spec.md",
+      "category": "Root Config & Infrastructure",
+      "bytes": 3177
+    },
+    {
+      "path": "server.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 6656
+    },
+    {
+      "path": "server/sql/migrations/001_uems_x_phase1.sql",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 1934
+    },
+    {
+      "path": "server/sql/migrations/002_uems_x_phase2.sql",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 8321
+    },
+    {
+      "path": "server/sql/migrations/003_esnx_phase1.sql",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 5254
+    },
+    {
+      "path": "server/sql/migrations/004_esnx_az_innovation.sql",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 5112
+    },
+    {
+      "path": "server/sql/migrations/005_esnx_multilingual_callx.sql",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 4222
+    },
+    {
+      "path": "server/sql/migrations/006_esnx_phase1_unified_ecosystem.sql",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 14032
+    },
+    {
+      "path": "server/sql/migrations/007_uems_academic_hierarchy_governance.sql",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 9627
+    },
+    {
+      "path": "server/sql/migrations/008_exam_administration_attempts.sql",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 3440
+    },
+    {
+      "path": "server/sql/migrations/009_uems_national_and_fayida_koo.sql",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 4518
+    },
+    {
+      "path": "server/sql/migrations/010_identity_cert_and_smart_attendance.sql",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 5629
+    },
+    {
+      "path": "server/sql/migrations/011_uems_infinity_phase1.sql",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 6240
+    },
+    {
+      "path": "server/sql/migrations/012_uems_global_super_governance.sql",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 8878
+    },
+    {
+      "path": "server/sql/migrations/013_uwb_sensor_attendance.sql",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 2200
+    },
+    {
+      "path": "server/sql/migrations/014_uems_x_super_ecosystem.sql",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 8529
+    },
+    {
+      "path": "server/sql/migrations/015_uems_global_network.sql",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 5525
+    },
+    {
+      "path": "server/sql/migrations/016_uems_enterprise_upgrade.sql",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 5314
+    },
+    {
+      "path": "server/sql/migrations/017_esnx_prosperity_and_ai_ops.sql",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 9074
+    },
+    {
+      "path": "server/sql/migrations/018_app_state_persistence.sql",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 611
+    },
+    {
+      "path": "server/sql/migrations/019_secure_auth_lockout_and_recovery.sql",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 2072
+    },
+    {
+      "path": "server/sql/run_migrations.sh",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 1329
+    },
+    {
+      "path": "server/sql/run-migrations.mjs",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 3259
+    },
+    {
+      "path": "server/sql/schema.sql",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 30129
+    },
+    {
+      "path": "server/src/auth.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 75452
+    },
+    {
+      "path": "server/src/behaviourBusiness2050Defaults.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 28405
+    },
+    {
+      "path": "server/src/config/secrets.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 1841
+    },
+    {
+      "path": "server/src/config/studentProtection.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 3342
+    },
+    {
+      "path": "server/src/db.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 204681
+    },
+    {
+      "path": "server/src/i18n/messages.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 6153
+    },
+    {
+      "path": "server/src/index.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 109751
+    },
+    {
+      "path": "server/src/middleware/rateLimit.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 1144
+    },
+    {
+      "path": "server/src/postgres.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 2958
+    },
+    {
+      "path": "server/src/postgresStore.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 3291
+    },
+    {
+      "path": "server/src/routes/academics.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 150094
+    },
+    {
+      "path": "server/src/routes/ai.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 10478
+    },
+    {
+      "path": "server/src/routes/appAnalyzer.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 6237
+    },
+    {
+      "path": "server/src/routes/biometric.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 53222
+    },
+    {
+      "path": "server/src/routes/communication.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 21259
+    },
+    {
+      "path": "server/src/routes/costOfLivingTenant.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 51867
+    },
+    {
+      "path": "server/src/routes/devops.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 5529
+    },
+    {
+      "path": "server/src/routes/devStudio.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 16720
+    },
+    {
+      "path": "server/src/routes/enterprise.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 54674
+    },
+    {
+      "path": "server/src/routes/esnx.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 46479
+    },
+    {
+      "path": "server/src/routes/esnxV3Brain.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 18390
+    },
+    {
+      "path": "server/src/routes/ethiopia2050.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 11615
+    },
+    {
+      "path": "server/src/routes/ethioSmartSuite.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 14049
+    },
+    {
+      "path": "server/src/routes/fayidaKoo.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 32706
+    },
+    {
+      "path": "server/src/routes/globalGovernance.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 40338
+    },
+    {
+      "path": "server/src/routes/globalMobilityV10.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 27091
+    },
+    {
+      "path": "server/src/routes/globalNetwork.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 39506
+    },
+    {
+      "path": "server/src/routes/governance.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 47405
+    },
+    {
+      "path": "server/src/routes/identity.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 22951
+    },
+    {
+      "path": "server/src/routes/jobRadarAndLife.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 34295
+    },
+    {
+      "path": "server/src/routes/masterEcosystem.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 36755
+    },
+    {
+      "path": "server/src/routes/menuControl.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 26280
+    },
+    {
+      "path": "server/src/routes/nationalOperations.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 7718
+    },
+    {
+      "path": "server/src/routes/operationsRadar.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 37771
+    },
+    {
+      "path": "server/src/routes/prosperity.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 38194
+    },
+    {
+      "path": "server/src/routes/qrClassroomAttendance.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 22304
+    },
+    {
+      "path": "server/src/routes/registration.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 23746
+    },
+    {
+      "path": "server/src/routes/safetyAndDevice.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 31084
+    },
+    {
+      "path": "server/src/routes/safetyRadarV135.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 17631
+    },
+    {
+      "path": "server/src/routes/schoolIntelligenceV2.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 28988
+    },
+    {
+      "path": "server/src/routes/smartAttendance.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 61346
+    },
+    {
+      "path": "server/src/routes/smartEducationV12.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 52698
+    },
+    {
+      "path": "server/src/routes/smartMarks.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 35092
+    },
+    {
+      "path": "server/src/routes/smartRadarV13.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 24430
+    },
+    {
+      "path": "server/src/routes/sourceZip.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 35891
+    },
+    {
+      "path": "server/src/routes/studentBehaviour.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 60209
+    },
+    {
+      "path": "server/src/routes/studentProtection.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 33103
+    },
+    {
+      "path": "server/src/routes/superEcosystem.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 43229
+    },
+    {
+      "path": "server/src/routes/uemsInfinity.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 52658
+    },
+    {
+      "path": "server/src/routes/universalTransit.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 52325
+    },
+    {
+      "path": "server/src/routes/v1Gateway.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 44738
+    },
+    {
+      "path": "server/src/routes/xbusiness.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 33777
+    },
+    {
+      "path": "server/src/scripts/importJsonToPostgres.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 1780
+    },
+    {
+      "path": "server/src/services/academicAnalyticsService.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 11975
+    },
+    {
+      "path": "server/src/services/appAnalyzerService.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 51896
+    },
+    {
+      "path": "server/src/services/faydaAdapter.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 2264
+    },
+    {
+      "path": "server/src/services/prosperityEngine.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 38784
+    },
+    {
+      "path": "server/src/ws/signaling.ts",
+      "category": "Backend (Express + Security + APIs)",
+      "bytes": 9696
+    },
+    {
+      "path": "services/drogon_attendance/CMakeLists.txt",
+      "category": "Platform Extensions",
+      "bytes": 418
+    },
+    {
+      "path": "services/drogon_attendance/controllers/SmartAttendanceController.cc",
+      "category": "Platform Extensions",
+      "bytes": 6952
+    },
+    {
+      "path": "services/drogon_attendance/controllers/SmartAttendanceController.h",
+      "category": "Platform Extensions",
+      "bytes": 1358
+    },
+    {
+      "path": "services/drogon_infinity/CMakeLists.txt",
+      "category": "Platform Extensions",
+      "bytes": 458
+    },
+    {
+      "path": "services/drogon_infinity/controllers/GlobalGovernanceController.cc",
+      "category": "Platform Extensions",
+      "bytes": 7391
+    },
+    {
+      "path": "services/drogon_infinity/controllers/GlobalGovernanceController.h",
+      "category": "Platform Extensions",
+      "bytes": 1063
+    },
+    {
+      "path": "services/drogon_infinity/controllers/UniversalIdentityController.cc",
+      "category": "Platform Extensions",
+      "bytes": 11282
+    },
+    {
+      "path": "services/drogon_infinity/controllers/UniversalIdentityController.h",
+      "category": "Platform Extensions",
+      "bytes": 1656
+    },
+    {
+      "path": "services/drogon_infinity/docker-compose.yml",
+      "category": "Platform Extensions",
+      "bytes": 1027
+    },
+    {
+      "path": "src/App.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 179316
+    },
+    {
+      "path": "src/assets/images/avatar_school_director_1797351148083.jpg",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 695548
+    },
+    {
+      "path": "src/components/AddisAbabaEducationCrest.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 27429
+    },
+    {
+      "path": "src/components/AdminAuthModal.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 95413
+    },
+    {
+      "path": "src/components/EsnxLogoMark.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 6246
+    },
+    {
+      "path": "src/components/GlobalLanguageSelector.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 8455
+    },
+    {
+      "path": "src/components/LaunchSplashOverlay.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 6722
+    },
+    {
+      "path": "src/components/ProfileAdminMenu.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 8796
+    },
+    {
+      "path": "src/components/PWAInstallButton.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 8257
+    },
+    {
+      "path": "src/hooks/useNetworkQuality.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 2822
+    },
+    {
+      "path": "src/i18n/i18n.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 6090
+    },
+    {
+      "path": "src/i18n/locales/am.json",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 92646
+    },
+    {
+      "path": "src/i18n/locales/en.json",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 70794
+    },
+    {
+      "path": "src/i18n/locales/om.json",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 74661
+    },
+    {
+      "path": "src/i18n/translations.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 9905
+    },
+    {
+      "path": "src/index.css",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 5197
+    },
+    {
+      "path": "src/lib/firebase.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 4542
+    },
+    {
+      "path": "src/lib/menuPolicyCloudSync.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 2167
+    },
+    {
+      "path": "src/lib/studentCloudSync.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 13377
+    },
+    {
+      "path": "src/main.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 184
+    },
+    {
+      "path": "src/modules/about/AboutLegalView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 4951
+    },
+    {
+      "path": "src/modules/academic-records/AcademicRecordsView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 186741
+    },
+    {
+      "path": "src/modules/academics/AcademicManagementView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 30766
+    },
+    {
+      "path": "src/modules/ai-assistant/AIAssistantView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 18232
+    },
+    {
+      "path": "src/modules/analytics/analyticsFilters.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 4476
+    },
+    {
+      "path": "src/modules/analytics/AnalyticsView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 51064
+    },
+    {
+      "path": "src/modules/app-analyzer/AppAnalyzerProView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 41927
+    },
+    {
+      "path": "src/modules/app-update/AppUpdateView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 43577
+    },
+    {
+      "path": "src/modules/behaviour/StudentBehaviourView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 42551
+    },
+    {
+      "path": "src/modules/behaviour/StudentProfileBehaviourPanel.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 59141
+    },
+    {
+      "path": "src/modules/biometric/BiometricView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 143865
+    },
+    {
+      "path": "src/modules/callx/GlobalConferencesPanel.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 15629
+    },
+    {
+      "path": "src/modules/callx/SmartCallXView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 65512
+    },
+    {
+      "path": "src/modules/certificates/CertificatesView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 55300
+    },
+    {
+      "path": "src/modules/cloud-account/CloudAccountConnectView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 30727
+    },
+    {
+      "path": "src/modules/command-center/CommandCenterView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 10371
+    },
+    {
+      "path": "src/modules/command-center/SystemTestingView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 27388
+    },
+    {
+      "path": "src/modules/dashboard/DashboardView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 33600
+    },
+    {
+      "path": "src/modules/dashboard/LiveEcosystemStrip.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 3327
+    },
+    {
+      "path": "src/modules/dev-spec/DeveloperMasterSpecView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 30053
+    },
+    {
+      "path": "src/modules/dev-studio/OfflineDevStudioView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 57915
+    },
+    {
+      "path": "src/modules/devices/DeviceProtectView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 21107
+    },
+    {
+      "path": "src/modules/devops-center/DevOpsCenterView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 41460
+    },
+    {
+      "path": "src/modules/e-learning/ELearningView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 19066
+    },
+    {
+      "path": "src/modules/ecosystem/MasterEcosystemView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 33737
+    },
+    {
+      "path": "src/modules/ecosystem/NationalIntegrationsView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 11616
+    },
+    {
+      "path": "src/modules/ecosystem/SmartHealthHubView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 30329
+    },
+    {
+      "path": "src/modules/ecosystem/SmartTransportHubView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 29074
+    },
+    {
+      "path": "src/modules/ecosystem/TourismCultureHubView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 22624
+    },
+    {
+      "path": "src/modules/education-v12/SmartEducationV12View.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 53901
+    },
+    {
+      "path": "src/modules/enterprise/AttendanceSecurityView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 18844
+    },
+    {
+      "path": "src/modules/enterprise/DeveloperPortalView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 16361
+    },
+    {
+      "path": "src/modules/enterprise/EnterpriseControlView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 29593
+    },
+    {
+      "path": "src/modules/enterprise/SmartDocumentsView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 22266
+    },
+    {
+      "path": "src/modules/esnx-v3/EsnxV3BrainView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 15309
+    },
+    {
+      "path": "src/modules/esnx/EducationBridgeView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 6522
+    },
+    {
+      "path": "src/modules/esnx/EmploymentSkillsView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 18188
+    },
+    {
+      "path": "src/modules/esnx/InnovationHubView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 17745
+    },
+    {
+      "path": "src/modules/esnx/NationalOperationsPanel.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 21789
+    },
+    {
+      "path": "src/modules/esnx/NationalServicesView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 18770
+    },
+    {
+      "path": "src/modules/esnx/NotificationsCenterView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 6838
+    },
+    {
+      "path": "src/modules/esnx/PublicGovernanceView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 21603
+    },
+    {
+      "path": "src/modules/esnx/SmartAgricultureView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 17994
+    },
+    {
+      "path": "src/modules/esnx/UserProfilesView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 25793
+    },
+    {
+      "path": "src/modules/esnx/WaterMarketplaceTourismView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 19158
+    },
+    {
+      "path": "src/modules/ethiopia2050/Ethiopia2050View.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 14722
+    },
+    {
+      "path": "src/modules/examinations/ExaminationsView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 73228
+    },
+    {
+      "path": "src/modules/fayida-koo/FayidaKooView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 80883
+    },
+    {
+      "path": "src/modules/fayida-koo/FayidaKooZipManagerPanel.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 85772
+    },
+    {
+      "path": "src/modules/finance/FinanceView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 30496
+    },
+    {
+      "path": "src/modules/github-center/GitHubCenterView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 31730
+    },
+    {
+      "path": "src/modules/global-network/UemsGlobalNetworkView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 45206
+    },
+    {
+      "path": "src/modules/governance/GlobalGovernanceTabs.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 48102
+    },
+    {
+      "path": "src/modules/governance/MasterGovernanceView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 48064
+    },
+    {
+      "path": "src/modules/infinity/UemsInfinityView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 109640
+    },
+    {
+      "path": "src/modules/install-hub/OneClickInstallView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 7727
+    },
+    {
+      "path": "src/modules/job-radar/JobRadarXView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 31714
+    },
+    {
+      "path": "src/modules/launcher/SmartAppDrawer.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 36966
+    },
+    {
+      "path": "src/modules/life-engine/LifeTransformationView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 23157
+    },
+    {
+      "path": "src/modules/living-tenant/CostOfLivingTenantView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 62423
+    },
+    {
+      "path": "src/modules/menu-control/MenuControlView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 39354
+    },
+    {
+      "path": "src/modules/mobility-v10/GlobalMobilityV10View.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 35805
+    },
+    {
+      "path": "src/modules/national-id/NationalIdentityView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 58394
+    },
+    {
+      "path": "src/modules/online-storage/OnlineDataStorageView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 61591
+    },
+    {
+      "path": "src/modules/parent-comm/ParentCommView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 8258
+    },
+    {
+      "path": "src/modules/passport/GlobalPassportView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 32692
+    },
+    {
+      "path": "src/modules/qr-attendance/QrClassroomAttendanceView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 47323
+    },
+    {
+      "path": "src/modules/radar-v13/SmartRadarV13View.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 23891
+    },
+    {
+      "path": "src/modules/radar/RadarSecurityView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 37138
+    },
+    {
+      "path": "src/modules/registration/RegistrationView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 44994
+    },
+    {
+      "path": "src/modules/safety-v135/SafetyRadarV135View.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 48237
+    },
+    {
+      "path": "src/modules/safety/PublicSafetyVaultView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 28863
+    },
+    {
+      "path": "src/modules/scholarships/ScholarshipsView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 14706
+    },
+    {
+      "path": "src/modules/school-v2/SchoolIntelligenceV2View.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 42642
+    },
+    {
+      "path": "src/modules/security/SecurityAuditView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 22917
+    },
+    {
+      "path": "src/modules/server-status/ServerStatusView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 18215
+    },
+    {
+      "path": "src/modules/settings/SettingsOfflineView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 42367
+    },
+    {
+      "path": "src/modules/smart-marks/PrintableReportCardModal.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 14245
+    },
+    {
+      "path": "src/modules/smart-marks/SmartMarkListView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 47667
+    },
+    {
+      "path": "src/modules/smart-suite/EthioSmartSuiteView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 44487
+    },
+    {
+      "path": "src/modules/smart-suite/SmartSuiteClientTools.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 27510
+    },
+    {
+      "path": "src/modules/student-protection/StudentProtectionView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 50665
+    },
+    {
+      "path": "src/modules/students/StudentsView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 62831
+    },
+    {
+      "path": "src/modules/super-ecosystem/UemsSuperEcosystemView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 62149
+    },
+    {
+      "path": "src/modules/support/SupportCenterView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 17327
+    },
+    {
+      "path": "src/modules/teachers/TeachersView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 14185
+    },
+    {
+      "path": "src/modules/transit/UniversalTransitView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 63394
+    },
+    {
+      "path": "src/modules/work-reports/WorkReportsHubView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 55357
+    },
+    {
+      "path": "src/modules/xbusiness/ProsperityEnginePanel.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 34517
+    },
+    {
+      "path": "src/modules/xbusiness/XBusinessView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 33295
+    },
+    {
+      "path": "src/modules/zip-center/AllAppZipView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 21730
+    },
+    {
+      "path": "src/modules/zip-center/ZipCenterView.tsx",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 27549
+    },
+    {
+      "path": "src/types/behaviourBusiness2050.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 16065
+    },
+    {
+      "path": "src/types/costOfLivingTenant.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 7633
+    },
+    {
+      "path": "src/types/esnxV3Brain.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 2404
+    },
+    {
+      "path": "src/types/ethioSmartSuite.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 3875
+    },
+    {
+      "path": "src/types/globalMobilityV10.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 4728
+    },
+    {
+      "path": "src/types/lifeAndJobRadar.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 5818
+    },
+    {
+      "path": "src/types/masterEcosystem.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 6305
+    },
+    {
+      "path": "src/types/menuControl.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 1973
+    },
+    {
+      "path": "src/types/operationsRadar.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 4903
+    },
+    {
+      "path": "src/types/prosperity.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 8765
+    },
+    {
+      "path": "src/types/qrClassroomAttendance.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 2611
+    },
+    {
+      "path": "src/types/safetyAndDevice.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 5686
+    },
+    {
+      "path": "src/types/safetyRadarV135.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 2796
+    },
+    {
+      "path": "src/types/schoolIntelligenceV2.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 5485
+    },
+    {
+      "path": "src/types/smartEducationV12.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 6982
+    },
+    {
+      "path": "src/types/smartMarks.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 2945
+    },
+    {
+      "path": "src/types/smartRadarV13.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 1910
+    },
+    {
+      "path": "src/types/uems.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 78187
+    },
+    {
+      "path": "src/types/universalTransit.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 7027
+    },
+    {
+      "path": "src/utils/academicGrading.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 4097
+    },
+    {
+      "path": "src/utils/academicMath.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 3181
+    },
+    {
+      "path": "src/utils/characterCertificateCanvas.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 10886
+    },
+    {
+      "path": "src/utils/ethioSmartOffline.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 4707
+    },
+    {
+      "path": "src/utils/googleTranslate.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 15299
+    },
+    {
+      "path": "src/utils/mobileSyncEngine.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 4669
+    },
+    {
+      "path": "src/utils/networkStatus.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 2034
+    },
+    {
+      "path": "src/utils/offlineStudioTools.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 23822
+    },
+    {
+      "path": "src/utils/offlineVault.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 9901
+    },
+    {
+      "path": "src/utils/reportCardCanvas.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 27230
+    },
+    {
+      "path": "src/utils/routeMap.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 6059
+    },
+    {
+      "path": "src/utils/zipRuntimeStore.ts",
+      "category": "Frontend (React + TypeScript + Tailwind)",
+      "bytes": 43747
+    },
+    {
+      "path": "STUDENT_PROTECTION_ARCHITECTURE.md",
+      "category": "Root Config & Infrastructure",
+      "bytes": 2960
+    },
+    {
+      "path": "tests/app_analyzer.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 8426
+    },
+    {
+      "path": "tests/behaviour_xbusiness_2050.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 17309
+    },
+    {
+      "path": "tests/cost_of_living_tenant.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 4128
+    },
+    {
+      "path": "tests/education_v12_and_radar_v13.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 6085
+    },
+    {
+      "path": "tests/exam_authorization.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 20248
+    },
+    {
+      "path": "tests/global_mobility_v10.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 4327
+    },
+    {
+      "path": "tests/i18n.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 4217
+    },
+    {
+      "path": "tests/identity_cert_and_smart_attendance.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 17571
+    },
+    {
+      "path": "tests/life_and_job_radar.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 1871
+    },
+    {
+      "path": "tests/menu_control.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 11491
+    },
+    {
+      "path": "tests/mobile_v4_sync.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 2859
+    },
+    {
+      "path": "tests/national_operations.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 6261
+    },
+    {
+      "path": "tests/offline_dev_studio.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 7776
+    },
+    {
+      "path": "tests/owner_auth_security.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 18174
+    },
+    {
+      "path": "tests/phase1_ecosystem.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 16525
+    },
+    {
+      "path": "tests/phase1.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 49752
+    },
+    {
+      "path": "tests/postgres_persistence.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 5385
+    },
+    {
+      "path": "tests/prosperity_and_ai_ops.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 11978
+    },
+    {
+      "path": "tests/safety_and_device_protect.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 2337
+    },
+    {
+      "path": "tests/safety_v135_and_qr_attendance.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 7789
+    },
+    {
+      "path": "tests/school_v2_and_esnx_v3.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 5430
+    },
+    {
+      "path": "tests/smart_mark_list.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 9004
+    },
+    {
+      "path": "tests/student_persistence_and_sync.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 11034
+    },
+    {
+      "path": "tests/student_protection_and_zip.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 17032
+    },
+    {
+      "path": "tests/uems_enterprise_upgrade.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 16907
+    },
+    {
+      "path": "tests/uems_global_governance.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 16517
+    },
+    {
+      "path": "tests/uems_global_network.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 15457
+    },
+    {
+      "path": "tests/uems_governance.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 31754
+    },
+    {
+      "path": "tests/uems_infinity_phase1.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 17237
+    },
+    {
+      "path": "tests/uems_national_and_fayida_koo.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 18291
+    },
+    {
+      "path": "tests/uems_x_super_ecosystem.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 15367
+    },
+    {
+      "path": "tests/universal_transit.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 4474
+    },
+    {
+      "path": "tests/uwb_sensor_and_score_grid.test.ts",
+      "category": "Automated Test Suites",
+      "bytes": 16328
+    },
+    {
+      "path": "tsconfig.json",
+      "category": "Root Config & Infrastructure",
+      "bytes": 587
+    },
+    {
+      "path": "vite.config.ts",
+      "category": "Root Config & Infrastructure",
+      "bytes": 4756
+    }
+  ]
+}

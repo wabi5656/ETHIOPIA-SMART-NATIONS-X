@@ -1,0 +1,6 @@
+{
+  "name": "UEMS - Universal Education Management System",
+  "description": "Smart Universal Education Management System for managing students, faculty, tuition finance, examinations, attendance, and institutional academic reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

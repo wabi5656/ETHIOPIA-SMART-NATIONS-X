@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: uems_global_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: uems_global
+      POSTGRES_USER: uems_service
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in environment before starting}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - uems_pg_data:/var/lib/postgresql/data
+      - ../../server/sql/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U uems_service -d uems_global"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: uems_global_redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - uems_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  uems_pg_data:
+  uems_redis_data:
+  uems_app_data:

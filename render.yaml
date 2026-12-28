@@ -1,27 +1,15 @@
-# ESNX $0 test deployment: Render Free API + Neon Free PostgreSQL.
-# Render's free API sleeps after 15 minutes idle. Neon Free has monthly quotas.
-# This is for demos/testing only, not production or sensitive personal records.
-
 services:
   - type: web
-    name: esnx-api
+    name: esnx
     runtime: docker
     plan: free
-    region: frankfurt
-    rootDir: backend
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
+      - key: STRICT_PRODUCTION_SECRETS
+        value: "false"
       - key: DATABASE_URL
         sync: false
-      - key: DATABASE_SSL
-        value: "true"
-      - key: JWT_SECRET
-        generateValue: true
-      - key: SUPER_ADMIN_EMAIL
-        value: haqaf24@gmail.com
-      - key: CORS_ORIGIN
-        value: https://wabi5656.github.io

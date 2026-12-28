@@ -1,0 +1,258 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  :root {
+    --color-slate-400: #475569;
+    --color-slate-500: #334155;
+    --color-slate-600: #1e293b;
+  }
+
+  .dark {
+    --color-slate-400: #cbd5e1;
+    --color-slate-500: #cbd5e1;
+    --color-slate-600: #e2e8f0;
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    color: #0f172a;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .dark body {
+    color: #f8fafc;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    overflow-wrap: break-word;
+  }
+
+  p, li, label, span {
+    overflow-wrap: break-word;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (max-width: 768px) {
+  main button {
+    white-space: normal;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  main .flex {
+    min-width: 0;
+  }
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  img,
+  svg,
+  canvas {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    max-width: 100% !important;
+    visibility: visible !important;
+  }
+  img,
+  canvas {
+    opacity: 1 !important;
+  }
+  .print-preserve-shape {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    box-shadow: none !important;
+  }
+  body.printing-certificate-modal * {
+    visibility: hidden !important;
+  }
+  body.printing-certificate-modal .print-certificate-sheet,
+  body.printing-certificate-modal .print-certificate-sheet * {
+    visibility: visible !important;
+  }
+  body.printing-certificate-modal .print-certificate-sheet {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: auto !important;
+    min-height: 100vh !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 12px !important;
+    border-radius: 0 !important;
+    z-index: 99999 !important;
+    background: #fcfbf7 !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Keep Google Translate full-page engine visually seamless */
+.goog-te-banner-frame,
+iframe.goog-te-banner-frame,
+.skiptranslate > iframe {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+}
+body {
+  top: 0 !important;
+}
+#google_translate_element,
+.goog-te-gadget {
+  display: none !important;
+}
+.goog-text-highlight {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* ESN-X v4.0 Lightweight Launcher Animations (GPU transform/opacity only) */
+@keyframes esnxLauncherEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes esnxIconPop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes esnxPulseSoft {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(0.96);
+  }
+}
+
+.esnx-launcher-enter {
+  animation: esnxLauncherEnter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.esnx-icon-pop {
+  animation: esnxIconPop 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.esnx-status-pulse {
+  animation: esnxPulseSoft 2.4s ease-in-out infinite;
+}
+
+/* ESN-X v5/v6 Opening Splash & Back-to-Launcher Return Animations */
+@keyframes esnxSplashRing {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+@keyframes esnxSplashEmblem {
+  0% {
+    opacity: 0;
+    transform: scale(0.62) translateY(18px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.06) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes esnxSplashBar {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes esnxReturnFromModule {
+  0% {
+    opacity: 0;
+    transform: scale(0.94) translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.esnx-splash-ring {
+  animation: esnxSplashRing 1.3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.esnx-splash-emblem {
+  animation: esnxSplashEmblem 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.esnx-splash-bar {
+  transform-origin: left center;
+  animation: esnxSplashBar 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.esnx-return-enter {
+  animation: esnxReturnFromModule 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esnx-launcher-enter,
+  .esnx-icon-pop,
+  .esnx-status-pulse,
+  .esnx-splash-ring,
+  .esnx-splash-emblem,
+  .esnx-splash-bar,
+  .esnx-return-enter {
+    animation: none !important;
+  }
+}

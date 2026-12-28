@@ -1,0 +1,405 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Hardened Global Helpers
+    // -------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedSuperAdmin() {
+      return isVerified() && request.auth.token.email == 'wabidham@gmail.com';
+    }
+
+    function adminDocExists() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function adminData() {
+      return get(/databases/$(database)/documents/admins/$(request.auth.uid)).data;
+    }
+
+    function isActiveAdmin() {
+      return isBootstrappedSuperAdmin() || (
+        adminDocExists() && adminData().active == true
+      );
+    }
+
+    function isSuperAdmin() {
+      return isBootstrappedSuperAdmin() || (
+        adminDocExists() &&
+        adminData().active == true &&
+        adminData().role == 'superadmin'
+      );
+    }
+
+    function isAuthorizedAdmin() {
+      return adminDocExists() &&
+        adminData().active == true &&
+        adminData().role == 'admin';
+    }
+
+    // -------------------------------------------------------------------------
+    // Validation Blueprints (synchronized with firebase-blueprint.json)
+    // -------------------------------------------------------------------------
+    function isValidAdminCreate(data) {
+      return data.keys().hasAll(['email', 'role', 'active', 'invitedBy', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'active', 'invitedBy', 'createdAt']) &&
+        data.email is string &&
+        data.email.size() >= 5 &&
+        data.email.size() <= 200 &&
+        data.role == 'admin' &&
+        data.active is bool &&
+        data.active == true &&
+        data.invitedBy is string &&
+        data.invitedBy == request.auth.uid &&
+        data.invitedBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.createdAt == request.time;
+    }
+
+    function isValidAdminUpdate(data) {
+      return data.keys().hasAll(['email', 'role', 'active', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'active', 'invitedBy', 'createdAt', 'updatedAt']) &&
+        data.email is string &&
+        data.email.size() <= 200 &&
+        data.role == 'admin' &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        (!('updatedAt' in data) || data.updatedAt == request.time);
+    }
+
+    function isValidSharedWith(list) {
+      return list is list &&
+        list.size() <= 20 &&
+        (list.size() == 0 || (list[0] is string && list[0].size() >= 1 && list[0].size() <= 128));
+    }
+
+    function isValidRecord(data) {
+      return data.keys().hasAll(['ownerUid', 'title', 'content', 'sharedWith', 'updatedBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerUid', 'title', 'content', 'sharedWith', 'updatedBy', 'createdAt', 'updatedAt']) &&
+        data.ownerUid is string &&
+        data.ownerUid.size() >= 1 &&
+        data.ownerUid.size() <= 128 &&
+        data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.title is string &&
+        data.title.size() <= 200 &&
+        data.content is string &&
+        data.content.size() <= 50000 &&
+        isValidSharedWith(data.sharedWith) &&
+        data.updatedBy is string &&
+        data.updatedBy.size() >= 1 &&
+        data.updatedBy.size() <= 128 &&
+        data.updatedBy.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStudent(data) {
+      return data.keys().hasAll(['ownerUid', 'studentCode', 'fullName', 'gradeLevel', 'section', 'status', 'schoolId', 'payloadJson', 'updatedBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerUid', 'studentCode', 'fullName', 'gradeLevel', 'section', 'status', 'schoolId', 'payloadJson', 'updatedBy', 'createdAt', 'updatedAt']) &&
+        data.ownerUid is string &&
+        data.ownerUid.size() >= 1 &&
+        data.ownerUid.size() <= 128 &&
+        data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.studentCode is string &&
+        data.studentCode.size() >= 1 &&
+        data.studentCode.size() <= 64 &&
+        data.fullName is string &&
+        data.fullName.size() >= 1 &&
+        data.fullName.size() <= 160 &&
+        data.gradeLevel is string &&
+        data.gradeLevel.size() <= 40 &&
+        data.section is string &&
+        data.section.size() <= 24 &&
+        data.status in ['Active', 'Probation', 'Graduated', 'Suspended', 'Archived'] &&
+        data.schoolId is string &&
+        data.schoolId.size() <= 64 &&
+        data.payloadJson is string &&
+        data.payloadJson.size() >= 2 &&
+        data.payloadJson.size() <= 65000 &&
+        data.updatedBy is string &&
+        data.updatedBy.size() >= 1 &&
+        data.updatedBy.size() <= 128 &&
+        data.updatedBy.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBackup(data) {
+      return data.keys().hasAll(['originalId', 'record', 'deletedBy', 'deletedAt']) &&
+        data.keys().hasOnly(['originalId', 'record', 'deletedBy', 'deletedAt']) &&
+        isValidId(data.originalId) &&
+        data.record is map &&
+        data.record.keys().hasAll(['ownerUid', 'title', 'content']) &&
+        data.record.keys().hasOnly(['ownerUid', 'title', 'content', 'sharedWith', 'updatedBy', 'createdAt', 'updatedAt']) &&
+        data.record.ownerUid is string &&
+        data.record.ownerUid.size() >= 1 &&
+        data.record.ownerUid.size() <= 128 &&
+        data.record.title is string &&
+        data.record.title.size() <= 200 &&
+        data.record.content is string &&
+        data.record.content.size() <= 50000 &&
+        data.deletedBy is string &&
+        data.deletedBy == request.auth.uid &&
+        data.deletedBy.size() <= 128 &&
+        data.deletedAt is timestamp &&
+        data.deletedAt == request.time;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['action', 'performedBy', 'createdAt']) &&
+        data.keys().hasOnly(['action', 'recordId', 'backupId', 'targetUid', 'targetEmail', 'performedBy', 'createdAt']) &&
+        data.action is string &&
+        data.action.size() >= 3 &&
+        data.action.size() <= 80 &&
+        (!('recordId' in data) || (data.recordId is string && data.recordId.size() <= 128)) &&
+        (!('backupId' in data) || (data.backupId is string && data.backupId.size() <= 128)) &&
+        (!('targetUid' in data) || (data.targetUid is string && data.targetUid.size() <= 128)) &&
+        (!('targetEmail' in data) || (data.targetEmail is string && data.targetEmail.size() <= 200)) &&
+        data.performedBy is string &&
+        data.performedBy == request.auth.uid &&
+        data.performedBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.createdAt == request.time;
+    }
+
+    function isValidInvitationCreate(data) {
+      return data.keys().hasAll(['email', 'role', 'codeHash', 'invitedBy', 'active', 'createdAt', 'expiresAt']) &&
+        data.keys().hasOnly(['email', 'role', 'codeHash', 'invitedBy', 'active', 'createdAt', 'expiresAt']) &&
+        data.email is string &&
+        data.email.size() >= 5 &&
+        data.email.size() <= 200 &&
+        data.role == 'admin' &&
+        data.codeHash is string &&
+        data.codeHash.size() == 64 &&
+        data.codeHash.matches('^[a-f0-9]{64}$') &&
+        data.invitedBy is string &&
+        data.invitedBy == request.auth.uid &&
+        data.invitedBy.size() <= 128 &&
+        data.active == true &&
+        data.createdAt is timestamp &&
+        data.createdAt == request.time &&
+        data.expiresAt is number;
+    }
+
+    // -------------------------------------------------------------------------
+    // /admins/{adminId} — Super Admin & Authorized Admin Accounts
+    // -------------------------------------------------------------------------
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isSuperAdmin());
+      allow list: if isSuperAdmin();
+      allow create: if isSuperAdmin() && isValidId(adminId) && isValidAdminCreate(incoming());
+      allow update: if isSuperAdmin() &&
+        isValidId(adminId) &&
+        adminId != request.auth.uid &&
+        existing().role == 'admin' &&
+        isValidAdminUpdate(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['active', 'updatedAt']) &&
+        incoming().email == existing().email &&
+        incoming().role == existing().role &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // /records/{recordId} — Main Database (Super Admin + Authorized Admins)
+    // -------------------------------------------------------------------------
+    match /records/{recordId} {
+      allow get: if isValidId(recordId) && (
+        isSuperAdmin() || (
+          isAuthorizedAdmin() && (
+            existing().ownerUid == request.auth.uid ||
+            request.auth.uid in existing().sharedWith
+          )
+        )
+      );
+
+      allow list: if isSuperAdmin() || (
+        isAuthorizedAdmin() && (
+          resource.data.ownerUid == request.auth.uid ||
+          request.auth.uid in resource.data.sharedWith
+        )
+      );
+
+      allow create: if isVerified() &&
+        isValidId(recordId) &&
+        isValidRecord(incoming()) &&
+        (incoming().title.size() > 0 || incoming().content.size() > 0) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        incoming().updatedBy == request.auth.uid &&
+        (
+          (isActiveAdmin() && incoming().ownerUid == request.auth.uid) ||
+          isSuperAdmin()
+        );
+
+      allow update: if isVerified() &&
+        isValidId(recordId) &&
+        isValidRecord(incoming()) &&
+        (incoming().title.size() > 0 || incoming().content.size() > 0) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isSuperAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'sharedWith', 'updatedBy', 'updatedAt'])
+          ) || (
+            isAuthorizedAdmin() &&
+            (
+              existing().ownerUid == request.auth.uid ||
+              request.auth.uid in existing().sharedWith
+            ) &&
+            incoming().sharedWith == existing().sharedWith &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'updatedBy', 'updatedAt'])
+          )
+        );
+
+      // Only Super Admin can delete records.
+      allow delete: if isSuperAdmin() && isValidId(recordId);
+    }
+
+    // -------------------------------------------------------------------------
+    // /students/{studentId} — Permanent Online Student Registry (Owner/Admin Delete Only)
+    // -------------------------------------------------------------------------
+    match /students/{studentId} {
+      allow get: if isValidId(studentId) && (
+        isSuperAdmin() || (
+          isAuthorizedAdmin() && existing().ownerUid == request.auth.uid
+        )
+      );
+
+      allow list: if isSuperAdmin() || (
+        isAuthorizedAdmin() && resource.data.ownerUid == request.auth.uid
+      );
+
+      allow create: if isVerified() &&
+        isValidId(studentId) &&
+        isValidStudent(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        incoming().updatedBy == request.auth.uid &&
+        (
+          (isActiveAdmin() && incoming().ownerUid == request.auth.uid) ||
+          isSuperAdmin()
+        );
+
+      allow update: if isVerified() &&
+        isValidId(studentId) &&
+        isValidStudent(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isSuperAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['studentCode', 'fullName', 'gradeLevel', 'section', 'status', 'schoolId', 'payloadJson', 'updatedBy', 'updatedAt'])
+          ) || (
+            isAuthorizedAdmin() &&
+            existing().ownerUid == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['gradeLevel', 'section', 'status', 'payloadJson', 'updatedBy', 'updatedAt'])
+          )
+        );
+
+      // Strictly Owner / Global Super Admin only!
+      allow delete: if isSuperAdmin() && isValidId(studentId);
+    }
+
+    // -------------------------------------------------------------------------
+    // /backups/{backupId} — Immutable Super Admin Backups
+    // -------------------------------------------------------------------------
+    match /backups/{backupId} {
+      allow get: if isSuperAdmin() && isValidId(backupId);
+      allow list: if isSuperAdmin();
+      allow create: if isSuperAdmin() && isValidId(backupId) && isValidBackup(incoming());
+      allow update, delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // /auditLogs/{logId} — Immutable Admin Activity History
+    // -------------------------------------------------------------------------
+    match /auditLogs/{logId} {
+      allow get: if isSuperAdmin() && isValidId(logId);
+      allow list: if isSuperAdmin();
+      allow create: if isVerified() && isActiveAdmin() && isValidId(logId) && isValidAuditLog(incoming());
+      allow update, delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // /invitations/{inviteId} — SHA-256 Hashed Admin Invitations (Super Admin)
+    // -------------------------------------------------------------------------
+    match /invitations/{inviteId} {
+      allow get: if isSuperAdmin() && isValidId(inviteId);
+      allow list: if isSuperAdmin();
+      allow create: if isSuperAdmin() && isValidId(inviteId) && isValidInvitationCreate(incoming());
+      allow update: if isSuperAdmin() &&
+        isValidId(inviteId) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['active']) &&
+        incoming().active == false;
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // /menuPermissionPolicies/{policyId} — Master Admin Menu Control Cloud Sync
+    // -------------------------------------------------------------------------
+    function isValidMenuPermissionPolicy(data) {
+      return data.keys().hasAll(['version', 'updatedBy', 'updatedByUid', 'summary', 'payloadJson', 'updatedAt']) &&
+        data.keys().hasOnly(['version', 'updatedBy', 'updatedByUid', 'summary', 'payloadJson', 'updatedAt']) &&
+        data.version is number &&
+        data.version >= 1 &&
+        data.updatedBy is string &&
+        data.updatedBy.size() >= 1 &&
+        data.updatedBy.size() <= 140 &&
+        data.updatedByUid is string &&
+        data.updatedByUid == request.auth.uid &&
+        data.updatedByUid.size() >= 1 &&
+        data.updatedByUid.size() <= 128 &&
+        data.updatedByUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.summary is string &&
+        data.summary.size() <= 240 &&
+        data.payloadJson is string &&
+        data.payloadJson.size() >= 2 &&
+        data.payloadJson.size() <= 120000 &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    match /menuPermissionPolicies/{policyId} {
+      allow get: if isValidId(policyId) && (isSuperAdmin() || isAuthorizedAdmin());
+      allow list: if isSuperAdmin();
+      allow create: if isSuperAdmin() && isValidId(policyId) && isValidMenuPermissionPolicy(incoming());
+      allow update: if isSuperAdmin() &&
+        isValidId(policyId) &&
+        isValidMenuPermissionPolicy(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['version', 'updatedBy', 'updatedByUid', 'summary', 'payloadJson', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}
