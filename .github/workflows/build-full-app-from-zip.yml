@@ -157,54 +157,74 @@ jobs:
           TS
           fi
 
-          # Export a safe preview workspace from the server's public seed.
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path('server/src/db.ts')
-          source = p.read_text()
-          marker = "export function pushServerErrorLog(level: 'error' | 'warn', reqPath: string, code: string, message: string): void {"
-          addition = """export function buildPublicPreviewWorkspace(): WorkspaceData {
-            const workspace = toPublicWorkspace(createInitialSeed());
-            return {
-              ...workspace,
-              // Do not publish demo personal records as if they belonged to real users.
-              userProfiles: [], skillsPassports: [], employmentApplications: [],
-              students: [], teachers: [], nationalIdentities: [], transfers: [],
-              certificates: [], scholarshipApplications: [], aiLogs: [], syncLogs: [],
-              userAccounts: [], registrationPayments: [], biometricDevices: [],
-              biometricConsents: [], studentBiometrics: [], marks: [], behaviourNotes: [],
-              invoices: [], financeTransactions: [], attendance: [], notifications: [],
-              auditLogs: [], idCards: [], studentBleTokens: [],
-              studentProtection: {
-                totalRegistered: 0, activeCount: 0, archivedCount: 0,
-                pendingDeletionRequests: 0, blockedAttemptsCount: 0,
-                backupCount: 0, autoBackupEnabled: true,
-              },
-            };
-          }
-
-          """
-          if 'export function buildPublicPreviewWorkspace' not in source:
-              if marker not in source:
-                  raise SystemExit('Could not find preview workspace insertion point.')
-              source = source.replace(marker, addition + marker)
-              p.write_text(source)
-          PY
-          # Build a safe, data-free preview workspace so GitHub Pages can render
-          # every module shell even when no API server is attached.
-          mkdir -p scripts
-          cat > scripts/generate-preview-workspace.ts <<'TS'
-          import { writeFileSync } from 'node:fs';
-          import { buildPublicPreviewWorkspace } from '../server/src/db.ts';
-          const workspace = buildPublicPreviewWorkspace();
-          const output = `import type { WorkspaceData } from '../types/uems.ts';
-          export const PREVIEW_WORKSPACE = ${JSON.stringify(workspace)} as WorkspaceData;
-          `;
-          writeFileSync('src/data/previewWorkspace.ts', output, 'utf8');
-          console.log('Generated safe offline preview workspace.');
+          # Provide a safe offline workspace so the static Pages app can render.
+          cat > src/data/previewWorkspace.ts <<'TS'
+          import type { WorkspaceData } from '../types/uems.ts';
+          const empty: unknown[] = [];
+          const safeEmpty = new Proxy(empty, {
+            get(target, key, receiver) {
+              if (key === 'then') return undefined;
+              if (Reflect.has(target, key)) return Reflect.get(target, key, receiver);
+              return safeEmpty;
+            },
+          });
+          const base: Record<string, unknown> = {
+            institutionName: 'ETHIOPIA SMART NATIONS X — Offline Preview',
+            academicYear: '2026/2027',
+            currentTerm: 'Term 1',
+            banks: [], paymentSettings: {}, appLinkConfig: {
+              url: 'https://wabi5656.github.io/ETHIOPIA-SMART-NATIONS-X/',
+              label: 'ETHIOPIA SMART NATIONS X (ESN-X)', status: 'active', httpStatus: 200
+            },
+            integrations: [], customLanguages: [], translationOverrides: [],
+            callxMessages: [], callxCalls: [], callxGroups: [], callxSafety: [],
+            telecomGateway: {}, moduleFlags: [], infrastructureCosts: [],
+            internationalUniversities: [], passportPortfolios: [], passportShareConsents: [],
+            consentRecords: [], faydaDemoLogs: [], esnxServices: [], esnxServiceRequests: [],
+            agriPrices: [], agriAdvisories: [], employmentOpportunities: [],
+            employmentApplications: [], userProfiles: [], skillsPassports: [],
+            innovationListings: [], publicProjects: [], waterReports: [], citizenFeedback: [],
+            localProducts: [], tourismSites: [], schools: [], nationalIdentities: [],
+            transfers: [], academicYears: [], semesters: [], sections: [],
+            teacherAssignments: [], examinations: [], examinationAttempts: [],
+            certificates: [], scholarshipPrograms: [], scholarshipApplications: [],
+            aiLogs: [], syncLogs: [], userAccounts: [], students: [], teachers: [],
+            registrationPayments: [], biometricDevices: [], biometricConsents: [],
+            studentBiometrics: [], subjects: [], marks: [], behaviourNotes: [],
+            documentApprovals: [], invoices: [], financeTransactions: [], courses: [],
+            learningResources: [], assignments: [], attendance: [], notices: [],
+            notifications: [], auditLogs: [], idCards: [], assessmentConfigs: [],
+            gradingRules: [], adminHierarchy: [], adminCreationRequests: [],
+            hierarchicalComments: [], centralCommentArchive: [], outboxEvents: [],
+            moduleGovernance: [], moduleAssignments: [], supportTickets: [],
+            markChangeHistory: [], identityFraudIncidents: [],
+            systemTestingState: { active: false },
+            fayidaKoo: safeEmpty, serverErrorLogs: [], identityAppeals: [],
+            bleCalibrations: [], studentBleTokens: [], smartAttendanceSessions: [],
+            smartAttendanceEntries: [], attendanceAudioAlerts: [], territorialUnits: [],
+            nationalInstitutions: [], universalEmployees: [], employeeMovements: [],
+            employeeActivities: [], smartScoreBoxes: [], infinityApprovals: [],
+            globalTenants: [], globalCustomRoles: [], dynamicPermissionGrants: [],
+            emergencyAccessLogs: [], approvalWorkflowConfigs: [],
+            universalApprovalRequests: [], frontendErrorReports: [],
+            signedReleaseProposals: [], backupSnapshots: [], attendanceSensorConfigs: [],
+            attendanceSensorEvents: [], superEcosystem: safeEmpty, globalNetwork: safeEmpty,
+            enterprise: safeEmpty, studentBehaviourSuite: safeEmpty, xbusiness: safeEmpty,
+            ethiopia2050: safeEmpty,
+            studentProtection: {
+              totalRegistered: 0, activeCount: 0, archivedCount: 0,
+              pendingDeletionRequests: 0, blockedAttemptsCount: 0,
+              backupCount: 0, autoBackupEnabled: true
+            }
+          };
+          export const PREVIEW_WORKSPACE = new Proxy(base, {
+            get(target, key, receiver) {
+              if (key === 'then') return undefined;
+              if (Reflect.has(target, key)) return Reflect.get(target, key, receiver);
+              return safeEmpty;
+            }
+          }) as unknown as WorkspaceData;
           TS
-
-
           echo "ZIP source extracted and missing catalog indexes supplied."
 
       - name: Configure GitHub Pages project path
@@ -274,7 +294,6 @@ jobs:
         working-directory: /tmp/esnx-app
         run: |
           npm install --legacy-peer-deps --no-audit --no-fund
-          npx tsx scripts/generate-preview-workspace.ts
           npm run build -- --base=/ETHIOPIA-SMART-NATIONS-X/
 
       - name: Publish built application to GitHub Pages branch
