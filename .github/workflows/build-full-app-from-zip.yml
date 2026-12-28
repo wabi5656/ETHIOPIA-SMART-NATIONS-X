@@ -28,7 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/esnx-source
-          for archive in "ESNX_MIRACLE_X_3.0_DOWNLOAD.zip" "ESNX_VERSION_6_UNIVERSAL_RELEASE_SOURCE.zip" "ETHIOPIA-SMART-NATIONS-X-APK-BUILD-READY.zip" "all-this-application-ZIP (2).zip"; do
+          for archive in "all-this-application-ZIP (2).zip" "ESNX_MIRACLE_X_3.0_DOWNLOAD.zip" "ESNX_VERSION_6_UNIVERSAL_RELEASE_SOURCE.zip" "ETHIOPIA-SMART-NATIONS-X-APK-BUILD-READY.zip"; do
             [ -f "$archive" ] || continue
             rm -rf /tmp/esnx-source/*
             unzip -oq "$archive" -d /tmp/esnx-source
