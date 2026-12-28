@@ -554,7 +554,7 @@ jobs:
           if (!mainSource.includes('VITE_API_BASE_URL')) {
             const mountLine = "createRoot(document.getElementById('root')!).render(<App />);";
             const apiBridge = `// GitHub Pages routes API requests to the Render backend; Render remains same-origin.
-            const apiBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\\\\/+$/, '');
+            const apiBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\\/+$/, '');
             if (apiBase) {
               const nativeFetch = window.fetch.bind(window);
               window.fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
@@ -575,7 +575,7 @@ jobs:
             }
             `;
             if (!mainSource.includes(mountLine)) throw new Error('Frontend mount line not found for API bridge.');
-            mainSource = mainSource.replace(mountLine, apiBridge + '\\n' + mountLine);
+            mainSource = mainSource.replace(mountLine, apiBridge + '\n' + mountLine);
             fs.writeFileSync(mainFile, mainSource);
           }
 
@@ -588,7 +588,7 @@ jobs:
             );
             serverSource = serverSource.replace(
               "res.setHeader('Vary', 'Origin');",
-              "res.setHeader('Vary', 'Origin');\\n          res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');\\n          res.setHeader('Access-Control-Allow-Headers', req.headers['access-control-request-headers'] || 'Authorization,Content-Type');\\n          if (req.method === 'OPTIONS') { res.status(204).end(); return; }"
+              "res.setHeader('Vary', 'Origin');\n          res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');\n          res.setHeader('Access-Control-Allow-Headers', req.headers['access-control-request-headers'] || 'Authorization,Content-Type');\n          if (req.method === 'OPTIONS') { res.status(204).end(); return; }"
             );
             fs.writeFileSync(serverFile, serverSource);
           }
