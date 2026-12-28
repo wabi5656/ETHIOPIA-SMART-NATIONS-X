@@ -33,15 +33,27 @@ async function startServer() {
     }
     const origin = req.headers.origin;
     const host = (req.headers['x-forwarded-host'] || req.headers.host || '').toString().split(',')[0].trim();
-    if (origin && host) {
+    const allowedOrigins = (process.env.CORS_ORIGIN || '')
+      .split(',')
+      .map((value) => value.trim())
+      .filter(Boolean);
+    let originAllowed = false;
+    if (origin) {
       try {
         const parsed = new URL(origin);
-        if (parsed.host === host) {
-          res.setHeader('Access-Control-Allow-Origin', origin);
-          res.setHeader('Vary', 'Origin');
-        }
+        originAllowed = parsed.host === host || allowedOrigins.includes(parsed.origin);
       } catch {
         // ignore invalid Origin
+      }
+    }
+    if (origin && originAllowed) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', req.headers['access-control-request-headers'] || 'Authorization,Content-Type');
+      if (req.method === 'OPTIONS') {
+        res.status(204).end();
+        return;
       }
     }
     next();
