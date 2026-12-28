@@ -304,3 +304,45 @@ main [class*="line-clamp"] { -webkit-line-clamp: unset !important; line-clamp: u
 .esnx-launcher-enter .grid { min-width: 0; }
 .esnx-launcher-enter button { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 640px) { .esnx-launcher-enter { min-height: calc(100dvh - 5rem); max-height: calc(100dvh - 4rem); border-radius: 1.25rem; padding: .75rem; } }
+
+
+/* ESN-X Miracle mobile launcher layout: keep Android-style four-column icons */
+.esnx-launcher-enter .grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: .55rem !important;
+  align-items: start;
+}
+.esnx-launcher-enter .grid > button {
+  min-width: 0;
+  width: 100%;
+  min-height: 104px;
+}
+.esnx-launcher-enter .grid > button > span {
+  color: #fff !important;
+  text-shadow: 0 2px 4px rgba(0,0,0,.95);
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.esnx-launcher-enter {
+  background-color: #071a2e;
+  background-blend-mode: screen;
+}
+.esnx-launcher-enter nav[aria-label="Alphabet quick jump"] {
+  z-index: 30;
+  touch-action: pan-y;
+}
+@media (min-width: 420px) {
+  .esnx-launcher-enter .grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+}
+@media (min-width: 700px) {
+  .esnx-launcher-enter .grid { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+}
+@media (min-width: 1024px) {
+  .esnx-launcher-enter .grid { grid-template-columns: repeat(8, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 640px) {
+  .esnx-launcher-enter { padding: .65rem !important; }
+  .esnx-launcher-enter .grid > button { min-height: 108px; padding: .35rem .2rem; }
+  .esnx-launcher-enter .grid > button > div:first-child { width: 60px; height: 60px; }
+}
