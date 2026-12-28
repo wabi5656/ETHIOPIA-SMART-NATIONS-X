@@ -234,7 +234,8 @@ jobs:
           if (!app.includes("import { PREVIEW_WORKSPACE } from './data/previewWorkspace.ts';")) {
             app = app.replace(
               "import { MASTER_PLAN_CATALOG } from './data/masterPlanCatalog.ts';",
-              "import { PREVIEW_WORKSPACE } from './data/previewWorkspace.ts';\\nimport { MASTER_PLAN_CATALOG } from './data/masterPlanCatalog.ts';"
+              `import { PREVIEW_WORKSPACE } from './data/previewWorkspace.ts';
+          import { MASTER_PLAN_CATALOG } from './data/masterPlanCatalog.ts';`
             );
           }
           app = app.replace(
