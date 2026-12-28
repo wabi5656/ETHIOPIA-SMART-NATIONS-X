@@ -28,7 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/esnx-source
-          for archive in "all-this-application-ZIP (2).zip" "ESNX_MIRACLE_X_3.0_DOWNLOAD.zip" "ESNX_VERSION_6_UNIVERSAL_RELEASE_SOURCE.zip" "ETHIOPIA-SMART-NATIONS-X-APK-BUILD-READY.zip"; do
+          for archive in "ESNX_MIRACLE_X_3.0_DOWNLOAD.zip" "ESNX_VERSION_6_UNIVERSAL_RELEASE_SOURCE.zip" "ETHIOPIA-SMART-NATIONS-X-APK-BUILD-READY.zip" "all-this-application-ZIP (2).zip"; do
             [ -f "$archive" ] || continue
             rm -rf /tmp/esnx-source/*
             unzip -q "$archive" -d /tmp/esnx-source
@@ -36,7 +36,7 @@ jobs:
             package_file="$(find /tmp/esnx-source -type f -name package.json -print -quit)"
             if [ -n "$app_file" ] && [ -n "$package_file" ]; then
               app_root="$(dirname "$(dirname "$app_file")")"
-              if [ -f "$app_root/package.json" ]; then
+              if [ -f "$app_root/package.json" ] && [ -f "$app_root/src/data/masterPlanCatalog.ts" ] && [ -f "$app_root/src/data/ethioSmartSuiteCatalog.ts" ]; then
                 echo "Using source archive: $archive"
                 mkdir -p /tmp/esnx-app
                 cp -a "$app_root"/. /tmp/esnx-app/
