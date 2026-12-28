@@ -1717,7 +1717,7 @@ export default function App() {
               )}
             </button>
             {(masterPlanExpanded || searchLower.length > 0) && (
-              <div className="space-y-0.5 rounded-lg border border-slate-100 bg-slate-50/60 p-1 dark:border-slate-800/80 dark:bg-slate-950/40">
+              <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-100 bg-slate-50/60 p-1 dark:border-slate-800/80 dark:bg-slate-950/40">
                 {MASTER_PLAN_CATALOG.filter((sec) =>
                   isModuleVisible(sec.targetModule) &&
                   (!searchLower
@@ -1736,10 +1736,10 @@ export default function App() {
                         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'
                     }`}
                   >
-                    <span className="truncate">
+                    <span className="min-w-0 whitespace-normal break-words">
                       {lang === 'om' ? sec.titleOm : lang === 'am' ? sec.titleAm : sec.title}
                     </span>
-                    <span className="shrink-0 font-mono text-[10px] tabular-nums opacity-75">
+                    <span className="shrink-0 rounded-full bg-slate-200/70 px-1.5 py-0.5 font-mono text-[10px] tabular-nums opacity-80 dark:bg-slate-700/70">
                       {sec.items.length}
                     </span>
                   </button>
@@ -1764,7 +1764,7 @@ export default function App() {
               )}
             </button>
             {(smartSuiteExpanded || searchLower.length > 0) && (
-              <div className="space-y-0.5 rounded-lg border border-slate-100 bg-slate-50/60 p-1 dark:border-slate-800/80 dark:bg-slate-950/40">
+              <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-100 bg-slate-50/60 p-1 dark:border-slate-800/80 dark:bg-slate-950/40">
                 {ETHIO_SMART_SUITE_CATALOG.filter((tool) =>
                   !searchLower
                     ? true
@@ -1785,8 +1785,9 @@ export default function App() {
                         : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'
                     }`}
                   >
-                    <span className="truncate">
-                      {tool.number}. {tool.name}
+                    <span className="min-w-0 whitespace-normal break-words">
+                      <span className="mr-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-slate-200/80 px-1 text-[10px] font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-100">{tool.number}</span>
+                      {tool.name}
                     </span>
                   </button>
                 ))}
