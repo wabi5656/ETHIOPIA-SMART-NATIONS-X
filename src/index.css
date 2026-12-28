@@ -348,24 +348,55 @@ main [class*="line-clamp"] { -webkit-line-clamp: unset !important; line-clamp: u
 }
 
 
-/* ESN-X Miracle universal two-axis touch scrolling (mobile/tablet/desktop) */
-html, body, #root { width: 100%; height: 100%; min-height: 100%; }
-html, body { overflow: hidden !important; overscroll-behavior: none; }
-.esnx-scroll-surface {
-  min-height: 0 !important;
+/* ESN-X reliable two-axis workspace scrolling */
+html, body, #root {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 100%;
+}
+html, body {
+  margin: 0;
+  overscroll-behavior: none;
+}
+#root { min-height: 100dvh; }
+main.esnx-scroll-surface {
+  display: block;
+  flex: 1 1 0%;
+  width: 100%;
   min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none;
   overflow: auto !important;
+  overflow-x: auto !important;
+  overflow-y: auto !important;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x pan-y;
   scrollbar-width: thin;
   scrollbar-gutter: stable;
   scroll-behavior: smooth;
+  position: relative;
 }
-.esnx-scroll-surface > * { min-width: 0; max-width: 100%; }
-.esnx-scroll-surface img, .esnx-scroll-surface video, .esnx-scroll-surface canvas { max-width: 100%; }
+main.esnx-scroll-surface > * {
+  min-width: min-content;
+  max-width: none;
+}
+main.esnx-scroll-surface img,
+main.esnx-scroll-surface video,
+main.esnx-scroll-surface canvas {
+  max-width: 100%;
+}
+main.esnx-scroll-surface table {
+  max-width: none;
+}
 @media (max-width: 768px) {
-  .esnx-scroll-surface { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
-  .esnx-scroll-surface, .esnx-scroll-surface * { overscroll-behavior: contain; }
+  main.esnx-scroll-surface {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    padding-right: max(.75rem, env(safe-area-inset-right));
+    padding-left: max(.75rem, env(safe-area-inset-left));
+  }
 }
-@media (prefers-reduced-motion: reduce) { .esnx-scroll-surface { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) {
+  main.esnx-scroll-surface { scroll-behavior: auto; }
+}
