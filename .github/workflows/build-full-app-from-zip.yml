@@ -443,6 +443,26 @@ jobs:
               if (!launcher.includes(searchAnchor)) throw new Error('Launcher panel insertion point missing');
               launcher = launcher.replace(searchAnchor, wallpaperPanel + searchAnchor);
             }
+            // Default to the A–Z app drawer and make the launcher a true two-axis,
+            // full-height scroll surface on phones, tablets and desktop.
+            launcher = launcher.replace(
+              "const MODE_STORAGE_KEY = 'esnx_smart_drawer_mode_v1';",
+              "const MODE_STORAGE_KEY = 'esnx_smart_drawer_mode_v2';"
+            );
+            launcher = launcher.replace(
+              "return saved === 'az' ? 'az' : 'swipe';",
+              "return saved === 'swipe' ? 'swipe' : 'az';"
+            );
+            launcher = launcher.replace(
+              'relative w-full max-w-full space-y-4 overflow-x-auto rounded-3xl border border-amber-300/50 p-4 shadow-2xl sm:p-6',
+              'relative min-h-[calc(100dvh-6rem)] max-h-[calc(100dvh-5rem)] w-full max-w-full space-y-4 overflow-auto overscroll-contain rounded-3xl border border-amber-300/60 p-4 shadow-2xl touch-pan-x touch-pan-y sm:p-6'
+            );
+            // Keep network/sync diagnostics out of the launcher surface; detailed
+            // status and queue management remain in the Settings / Offline area.
+            const launcherStatusClass = 'className="relative flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300/60 bg-gradient-to-r from-slate-950 via-slate-900 to-[#35270b] px-4 py-3 text-xs text-amber-50 shadow-xl shadow-amber-900/10"';
+            if (launcher.includes(launcherStatusClass)) {
+              launcher = launcher.replace(launcherStatusClass, launcherStatusClass.slice(0, -1) + ' esnx-launcher-status-panel"');
+            }
             fs.writeFileSync(launcherFile, launcher);
           } else { throw new Error('Launcher component missing'); }
 
@@ -507,6 +527,7 @@ jobs:
               '.esnx-splash-author { display: inline-flex; align-items: center; justify-content: center; max-width: 100%; overflow-wrap: anywhere; }'
             ].join('\n') + '\n';
           }
+          css += "\n/* ESN-X full-screen app drawer: vertical + horizontal touch scrolling */\n.esnx-launcher-enter { min-height: calc(100dvh - 6rem); max-height: calc(100dvh - 5rem); overflow: auto !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; scrollbar-gutter: stable; }\n.esnx-launcher-status-panel { display: none !important; }\n.esnx-launcher-enter .grid { min-width: 0; }\n.esnx-launcher-enter button { -webkit-tap-highlight-color: transparent; }\n@media (max-width: 640px) { .esnx-launcher-enter { min-height: calc(100dvh - 5rem); max-height: calc(100dvh - 4rem); border-radius: 1.25rem; padding: .75rem; } }\n";
           fs.writeFileSync(cssFile, css);
 
           const viteFile = 'vite.config.ts';
