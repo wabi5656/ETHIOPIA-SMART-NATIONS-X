@@ -304,9 +304,10 @@ jobs:
           const mainFile = 'src/main.tsx';
           let main = fs.readFileSync(mainFile, 'utf8');
           if (!main.includes('class EsnxAppErrorBoundary')) {
-            const importLine = "import { createRoot } from 'react-dom/client';";
-            if (!main.includes("from 'react';")) {
-              main = main.replace(importLine, importLine + "\nimport { Component, type ErrorInfo, type ReactNode } from 'react';");
+            const importMatch = main.match(/^import\\s+\\{?\\s*createRoot\\s*\\}?\\s+from\\s+['"]react-dom\\/client['"];?$/m);
+            if (!importMatch) throw new Error('React DOM createRoot import not found.');
+            if (!main.includes('Component, type ErrorInfo, type ReactNode')) {
+              main = main.replace(importMatch[0], importMatch[0] + "\\nimport { Component, type ErrorInfo, type ReactNode } from 'react';");
             }
             const boundary = `
 class EsnxAppErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
