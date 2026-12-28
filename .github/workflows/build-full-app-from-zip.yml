@@ -693,6 +693,9 @@ jobs:
       - name: Install dependencies and build all modules
         working-directory: /tmp/esnx-app
         run: |
+          # Replace the broken preview generator from the uploaded archive with the validated repository copy.
+          mkdir -p scripts
+          cp "$GITHUB_WORKSPACE/scripts/generate-preview-workspace.ts" scripts/generate-preview-workspace.ts
           npm install --legacy-peer-deps --no-audit --no-fund
           npx tsx scripts/generate-preview-workspace.ts
           VITE_BASE_PATH=/ETHIOPIA-SMART-NATIONS-X/ VITE_API_BASE_URL=https://esnx.onrender.com npm run build -- --base=/ETHIOPIA-SMART-NATIONS-X/
