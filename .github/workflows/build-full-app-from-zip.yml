@@ -582,6 +582,13 @@ jobs:
 
           const serverFile = 'server.ts';
           let serverSource = fs.readFileSync(serverFile, 'utf8');
+          // Enable credentialed requests from the published GitHub Pages app.
+          if (!serverSource.includes("Access-Control-Allow-Credentials")) {
+            serverSource = serverSource.replace(
+              "res.setHeader('Access-Control-Allow-Origin', origin);",
+              "res.setHeader('Access-Control-Allow-Origin', origin);\\n          res.setHeader('Access-Control-Allow-Credentials', 'true');\\n          res.setHeader('Access-Control-Max-Age', '600');"
+            );
+          }
           if (!serverSource.includes('Access-Control-Allow-Methods')) {
             serverSource = serverSource.replace(
               'if (parsed.host === host) {',
