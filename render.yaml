@@ -12,5 +12,7 @@ services:
         value: production
       - key: STRICT_PRODUCTION_SECRETS
         value: "false"
+      - key: CORS_ORIGIN
+        value: https://wabi5656.github.io
       - key: DATABASE_URL
         sync: false
