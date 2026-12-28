@@ -281,20 +281,21 @@ jobs:
 
           const viteFile = 'vite.config.ts';
           let vite = fs.readFileSync(viteFile, 'utf8');
-          vite = vite.replace(
-            "export default defineConfig(() => {\\n  return {",
-            "export default defineConfig(() => {\\n  const appBase = process.env.VITE_BASE_PATH || '/';\\n  return {"
-          );
+          const configMarker = 'export default defineConfig(() => {';
+          if (!vite.includes('const appBase = process.env.VITE_BASE_PATH')) {
+            const configIndex = vite.indexOf(configMarker);
+            if (configIndex < 0) throw new Error('Vite config entry not found.');
+            const insertAt = configIndex + configMarker.length;
+            vite = vite.slice(0, insertAt) + "\\n  const appBase = process.env.VITE_BASE_PATH || '/';" + vite.slice(insertAt);
+          }
           vite = vite.replace("id: '/',", "id: appBase,");
           vite = vite.replace("start_url: '/',", "start_url: appBase,");
           vite = vite.replace("scope: '/',", "scope: appBase,");
-          vite = vite.replace("src: '/pwa-192x192.png',", "src: `${appBase}pwa-192x192.png`,");
-          vite = vite.replace("src: '/pwa-512x512.png',", "src: `${appBase}pwa-512x512.png`,");
-          vite = vite.replace("src: '/pwa-maskable-512x512.png',", "src: `${appBase}pwa-maskable-512x512.png`,");
-          vite = vite.replace("navigateFallback: '/index.html',", "navigateFallback: `${appBase}index.html`,");
+          vite = vite.replace("src: '/pwa-192x192.png',", "src: appBase + 'pwa-192x192.png',");
+          vite = vite.replace("src: '/pwa-512x512.png',", "src: appBase + 'pwa-512x512.png',");
+          vite = vite.replace("src: '/pwa-maskable-512x512.png',", "src: appBase + 'pwa-maskable-512x512.png',");
+          vite = vite.replace("navigateFallback: '/index.html',", "navigateFallback: appBase + 'index.html',");
           fs.writeFileSync(viteFile, vite);
-          if (!vite.includes('const appBase = process.env.VITE_BASE_PATH')) throw new Error('Dynamic PWA base patch failed.');
-
           const dbFile = 'server/src/db.ts';
           let db = fs.readFileSync(dbFile, 'utf8');
           const dbMarker = "export function pushServerErrorLog(level: 'error' | 'warn', reqPath: string, code: string, message: string): void {";
