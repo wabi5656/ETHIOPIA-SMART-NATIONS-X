@@ -237,12 +237,14 @@ jobs:
           import fs from 'node:fs';
           const routeFile = 'src/utils/routeMap.ts';
           let routes = fs.readFileSync(routeFile, 'utf8');
+          const routeFnStart = routes.indexOf('export function getRouteForModule(');
+          const routeFnEnd = routes.indexOf('\\n}', routeFnStart) + 2;
+          if (routeFnStart < 0 || routeFnEnd < 2) throw new Error('Route function not found.');
+          routes = routes.slice(0, routeFnStart) +
+            "const APP_BASE = import.meta.env.BASE_URL.replace(/\\/$/, '');\\n\\nexport function getRouteForModule(moduleKey: ModuleKey): string {\\n  return `${APP_BASE}${MODULE_ROUTE_MAP[moduleKey] || '/system/dashboard'}`;\\n}" +
+            routes.slice(routeFnEnd);
           routes = routes.replace(
-            "export function getRouteForModule(moduleKey: ModuleKey): string {\\n  return MODULE_ROUTE_MAP[moduleKey] || '/system/dashboard';\\n}",
-            "const APP_BASE = import.meta.env.BASE_URL.replace(/\\/$/, '');\\n\\nexport function getRouteForModule(moduleKey: ModuleKey): string {\\n  return `${APP_BASE}${MODULE_ROUTE_MAP[moduleKey] || '/system/dashboard'}`;\\n}"
-          );
-          routes = routes.replace(
-            "  const normalized = pathname.replace(/\\/+$/, '').toLowerCase() || '/';",
+            /  const normalized = pathname\\.replace\\(\\/\\\\\\+\\/\\$, ''\\)\\.toLowerCase\\(\\) \\|\\| '\/';/,
             "  const appPath = APP_BASE && pathname.startsWith(APP_BASE) ? pathname.slice(APP_BASE.length) || '/' : pathname;\\n  const normalized = appPath.replace(/\\/+$/, '').toLowerCase() || '/';"
           );
           fs.writeFileSync(routeFile, routes);
