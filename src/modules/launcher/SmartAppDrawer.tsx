@@ -485,7 +485,7 @@ export const SmartAppDrawer: React.FC<Props> = ({
             </span>
           )}
         </div>
-        <span className="mt-2 min-h-[2.5em] w-full whitespace-normal break-words text-[12px] font-bold leading-[1.25] text-slate-900 drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)] sm:text-[13px] dark:text-white">
+        <span className="mt-2 min-h-[2.5em] w-full whitespace-normal break-words text-[12px] font-extrabold leading-[1.25] text-white drop-shadow-[0_2px_3px_rgba(0,0,0,0.95)] sm:text-[13px]">
           {item.label}
         </span>
       </button>
