@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Award, Crown, Edit3, Lock, ShieldCheck, Unlock, UserCheck, Users } from 'lucide-react';
+import { Award, BookOpen, Crown, Edit3, GraduationCap, Lock, MapPin, ShieldCheck, Unlock, UserCheck, Users } from 'lucide-react';
 import type {
   AuthState,
   PublicUserAccount,
@@ -218,6 +218,24 @@ export const UserProfilesView: React.FC<UserProfilesViewProps> = ({
         ) : null}
       </div>
 
+      <section aria-label="Profile sections" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {[
+          { id: 'esnx-profile-details', label: 'Profile Koo · My Profile', hint: 'Odeeffannoo dhuunfaa', Icon: UserCheck, tone: 'from-emerald-500 to-teal-700' },
+          { id: 'esnx-profile-location', label: 'Teessuma · Location', hint: 'Naannoo fi dhaabbata', Icon: MapPin, tone: 'from-blue-500 to-indigo-700' },
+          { id: 'esnx-profile-education', label: 'Barnoota · Education', hint: 'Skills Passport', Icon: GraduationCap, tone: 'from-violet-500 to-purple-700' },
+          { id: 'esnx-profile-privacy', label: 'Iccitii · Privacy', hint: 'Hayyama fi nageenya', Icon: ShieldCheck, tone: 'from-amber-500 to-orange-700' },
+          { id: 'esnx-profile-directory', label: 'Profilewwan · Directory', hint: 'Tarree account', Icon: Users, tone: 'from-cyan-500 to-sky-700' },
+        ].map(({ id, label, hint, Icon, tone }) => (
+          <a key={id} href={`#${id}`} className="group flex min-h-[124px] flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-3 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 dark:border-slate-700 dark:bg-slate-900">
+            <span className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${tone} text-white shadow-lg ring-1 ring-white/30`}>
+              <Icon className="h-7 w-7" aria-hidden="true" />
+            </span>
+            <span className="w-full break-words text-xs font-extrabold leading-tight text-slate-950 dark:text-white">{label}</span>
+            <span className="w-full break-words text-[11px] font-medium text-slate-600 dark:text-slate-300">{hint}</span>
+          </a>
+        ))}
+      </section>
+
       {isOwner && (
         <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/30 dark:text-amber-200">
           {t('profiles.fullAuthorityNotice')}
@@ -277,7 +295,7 @@ export const UserProfilesView: React.FC<UserProfilesViewProps> = ({
             });
             setNotice(res.ok ? t('toasts.profileSaved') : res.error || t('common.error'));
           }}
-          className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-6 dark:border-slate-800 dark:bg-slate-900"
+          id="esnx-profile-details"\n          className="scroll-mt-24 space-y-3 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-6 dark:border-slate-800 dark:bg-slate-900"
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -299,7 +317,7 @@ export const UserProfilesView: React.FC<UserProfilesViewProps> = ({
             placeholder={t('auth.fullNamePlaceholder')}
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
           />
-          <div className="grid grid-cols-2 gap-2">
+          <div id="esnx-profile-location" className="scroll-mt-24 grid grid-cols-2 gap-2">
             <input
               type="text"
               value={region}
@@ -336,7 +354,7 @@ export const UserProfilesView: React.FC<UserProfilesViewProps> = ({
             placeholder={t('profiles.bio')}
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
           />
-          <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-slate-950">
+          <div id="esnx-profile-privacy" className="scroll-mt-24 space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-slate-950">
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
@@ -386,7 +404,7 @@ export const UserProfilesView: React.FC<UserProfilesViewProps> = ({
             });
             setNotice(res.ok ? t('common.success') : res.error || t('common.error'));
           }}
-          className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-6 dark:border-slate-800 dark:bg-slate-900"
+          id="esnx-profile-education"\n          className="scroll-mt-24 space-y-3 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-6 dark:border-slate-800 dark:bg-slate-900"
         >
           <div className="flex items-center gap-2">
             <Award className="h-4 w-4 text-emerald-600" />
