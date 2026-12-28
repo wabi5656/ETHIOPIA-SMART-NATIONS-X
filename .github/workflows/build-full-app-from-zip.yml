@@ -395,6 +395,20 @@ jobs:
           }
           fs.writeFileSync(settingsFile, settings);
 
+          // Add the requested author badge to the opening screen.
+          const splashFile = 'src/components/LaunchSplashOverlay.tsx';
+          if (fs.existsSync(splashFile)) {
+            let splash = fs.readFileSync(splashFile, 'utf8');
+            const splashAnchor = '      {/* Complete profile card — zero truncation so every character displays clearly */}';
+            if (!splash.includes('Set.By Teacher M.M')) {
+              if (!splash.includes(splashAnchor)) throw new Error('Opening splash insertion point not found.');
+              splash = splash.replace(splashAnchor, '      <div className="mt-3 rounded-full border border-amber-300/40 bg-amber-300/10 px-4 py-1.5 text-xs font-bold tracking-wide text-amber-200 shadow-lg">Set.By Teacher M.M</div>\\n\\n' + splashAnchor);
+            }
+            fs.writeFileSync(splashFile, splash);
+          } else {
+            throw new Error('Opening splash component not found.');
+          }
+
           css = css.replace('overflow-x: hidden;', 'overflow-x: auto;');
           if (!css.includes('ESN-X universal responsive layer')) {
             css += [
@@ -417,6 +431,22 @@ jobs:
               '@media (min-width: 641px) and (max-width: 1024px) { aside { width: 18rem; } }',
               '@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }'
             ].join('\n') + '\n';
+          }
+          // Ensure the dashboard content itself is a complete two-axis scroll viewport.
+          if (!css.includes('ESN-X full-panel scroll containment')) {
+            css += [
+              '',
+              '/* ESN-X full-panel scroll containment */',
+              'main { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto !important; overflow-y: auto !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }',
+              'main > div, main section, main article, main .rounded-2xl { min-width: 0; max-width: 100%; box-sizing: border-box; }',
+              'main p, main span, main label, main h1, main h2, main h3, main button { overflow-wrap: anywhere; }',
+              'main .flex { min-width: 0; }',
+              'main .flex-wrap { flex-wrap: wrap; }',
+              'main [class*="truncate"], main [class*="text-ellipsis"] { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }',
+              'main [class*="line-clamp"] { -webkit-line-clamp: unset !important; line-clamp: unset !important; }',
+              '@media (max-width: 640px) { main { padding-inline: max(.75rem, env(safe-area-inset-left)); } main .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); } }',
+              '.esnx-splash-author { display: inline-flex; align-items: center; justify-content: center; max-width: 100%; overflow-wrap: anywhere; }'
+            ].join('\\n') + '\\n';
           }
           fs.writeFileSync(cssFile, css);
 
