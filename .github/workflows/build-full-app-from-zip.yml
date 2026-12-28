@@ -235,18 +235,18 @@ jobs:
           cd /tmp/esnx-app
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
-          const base = '/ETHIOPIA-SMART-NATIONS-X';
           const routeFile = 'src/utils/routeMap.ts';
           let routes = fs.readFileSync(routeFile, 'utf8');
           routes = routes.replace(
-            "return MODULE_ROUTE_MAP[moduleKey] || '/system/dashboard';",
-            "return `${base}${MODULE_ROUTE_MAP[moduleKey] || '/system/dashboard'}`;"
+            "export function getRouteForModule(moduleKey: ModuleKey): string {\\n  return MODULE_ROUTE_MAP[moduleKey] || '/system/dashboard';\\n}",
+            "const APP_BASE = import.meta.env.BASE_URL.replace(/\\/$/, '');\\n\\nexport function getRouteForModule(moduleKey: ModuleKey): string {\\n  return `${APP_BASE}${MODULE_ROUTE_MAP[moduleKey] || '/system/dashboard'}`;\\n}"
           );
           routes = routes.replace(
-            "const normalized = pathname.replace(/\\/+$/, '').toLowerCase() || '/';",
-            "const appPath = pathname.replace(/^\\/ETHIOPIA-SMART-NATIONS-X(?=\\/|$)/, '') || '/';\n  const normalized = appPath.replace(/\\/+$/, '').toLowerCase() || '/';"
+            "  const normalized = pathname.replace(/\\/+$/, '').toLowerCase() || '/';",
+            "  const appPath = APP_BASE && pathname.startsWith(APP_BASE) ? pathname.slice(APP_BASE.length) || '/' : pathname;\\n  const normalized = appPath.replace(/\\/+$/, '').toLowerCase() || '/';"
           );
           fs.writeFileSync(routeFile, routes);
+          if (!routes.includes('const APP_BASE = import.meta.env.BASE_URL')) throw new Error('Dynamic route base patch failed.');
           // Make the static GitHub Pages build open immediately without requiring
           // an unavailable /api/workspace endpoint. Live API data still replaces
           // this preview workspace whenever a backend is configured.
@@ -276,14 +276,67 @@ jobs:
 
           const viteFile = 'vite.config.ts';
           let vite = fs.readFileSync(viteFile, 'utf8');
-          vite = vite.replace("id: '/',", "id: '/ETHIOPIA-SMART-NATIONS-X/',");
-          vite = vite.replace("start_url: '/',", "start_url: '/ETHIOPIA-SMART-NATIONS-X/',");
-          vite = vite.replace("scope: '/',", "scope: '/ETHIOPIA-SMART-NATIONS-X/',");
-          vite = vite.replace("navigateFallback: '/index.html',", "navigateFallback: '/ETHIOPIA-SMART-NATIONS-X/index.html',");
+          vite = vite.replace(
+            "export default defineConfig(() => {\\n  return {",
+            "export default defineConfig(() => {\\n  const appBase = process.env.VITE_BASE_PATH || '/';\\n  return {"
+          );
+          vite = vite.replace("id: '/',", "id: appBase,");
+          vite = vite.replace("start_url: '/',", "start_url: appBase,");
+          vite = vite.replace("scope: '/',", "scope: appBase,");
+          vite = vite.replace("src: '/pwa-192x192.png',", "src: `${appBase}pwa-192x192.png`,");
+          vite = vite.replace("src: '/pwa-512x512.png',", "src: `${appBase}pwa-512x512.png`,");
+          vite = vite.replace("src: '/pwa-maskable-512x512.png',", "src: `${appBase}pwa-maskable-512x512.png`,");
+          vite = vite.replace("navigateFallback: '/index.html',", "navigateFallback: `${appBase}index.html`,");
           fs.writeFileSync(viteFile, vite);
-          if (!routes.includes("const appPath = pathname.replace")) {
-            throw new Error('Could not patch route resolver for GitHub Pages path.');
+          if (!vite.includes('const appBase = process.env.VITE_BASE_PATH')) throw new Error('Dynamic PWA base patch failed.');
+
+          const dbFile = 'server/src/db.ts';
+          let db = fs.readFileSync(dbFile, 'utf8');
+          const dbMarker = "export function pushServerErrorLog(level: 'error' | 'warn', reqPath: string, code: string, message: string): void {";
+          const dbAddition = `export function buildPublicPreviewWorkspace(): WorkspaceData {
+            const preview = toPublicWorkspace(createInitialSeed());
+            for (const [key, value] of Object.entries(preview)) {
+              if (Array.isArray(value)) (preview as unknown as Record<string, unknown>)[key] = [];
+            }
+            preview.studentProtection = {
+              totalRegistered: 0, activeCount: 0, archivedCount: 0,
+              pendingDeletionRequests: 0, blockedAttemptsCount: 0,
+              backupCount: 0, autoBackupEnabled: true,
+            };
+            return preview;
           }
+
+          `;
+          if (!db.includes('export function buildPublicPreviewWorkspace')) {
+            if (!db.includes(dbMarker)) throw new Error('Preview workspace insertion point not found.');
+            db = db.replace(dbMarker, dbAddition + dbMarker);
+            fs.writeFileSync(dbFile, db);
+          }
+          fs.mkdirSync('scripts', { recursive: true });
+          fs.writeFileSync('scripts/generate-preview-workspace.ts', `import { writeFileSync } from 'node:fs';
+          import { buildPublicPreviewWorkspace } from '../server/src/db.ts';
+          const workspace = buildPublicPreviewWorkspace();
+          writeFileSync('src/data/previewWorkspace.ts',
+            "import type { WorkspaceData } from '../types/uems.ts';\\nexport const PREVIEW_WORKSPACE = " +
+            JSON.stringify(workspace) + " as WorkspaceData;\\n", 'utf8');
+          console.log('Generated schema-complete offline workspace.');
+          `);
+          fs.writeFileSync('render.yaml', `services:
+            - type: web
+              name: esnx
+              runtime: docker
+              plan: free
+              dockerfilePath: ./Dockerfile
+              dockerContext: .
+              healthCheckPath: /api/health
+              envVars:
+                - key: NODE_ENV
+                  value: production
+                - key: STRICT_PRODUCTION_SECRETS
+                  value: "false"
+                - key: DATABASE_URL
+                  sync: false
+          `);
           NODE
 
       - name: Install Node.js
@@ -295,13 +348,16 @@ jobs:
         working-directory: /tmp/esnx-app
         run: |
           npm install --legacy-peer-deps --no-audit --no-fund
-          npm run build -- --base=/ETHIOPIA-SMART-NATIONS-X/
+          npx tsx scripts/generate-preview-workspace.ts
+          VITE_BASE_PATH=/ETHIOPIA-SMART-NATIONS-X/ npm run build -- --base=/ETHIOPIA-SMART-NATIONS-X/
+          cp dist/index.html dist/404.html
 
       - name: Publish built application to GitHub Pages branch
         shell: bash
         run: |
           set -euo pipefail
           test -f /tmp/esnx-app/dist/index.html
+          tar -C /tmp/esnx-app --exclude='./.github' --exclude='*.zip' -cf - . | tar -xf - -C .
           cp -a /tmp/esnx-app/dist/. .
           touch .nojekyll
           git config user.name "github-actions[bot]"
