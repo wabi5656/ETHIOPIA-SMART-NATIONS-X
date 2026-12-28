@@ -286,7 +286,7 @@ jobs:
             const configIndex = vite.indexOf(configMarker);
             if (configIndex < 0) throw new Error('Vite config entry not found.');
             const insertAt = configIndex + configMarker.length;
-            vite = vite.slice(0, insertAt) + "\\n  const appBase = process.env.VITE_BASE_PATH || '/';" + vite.slice(insertAt);
+            vite = vite.slice(0, insertAt) + "\n  const appBase = process.env.VITE_BASE_PATH || '/';" + vite.slice(insertAt);
           }
           vite = vite.replace("id: '/',", "id: appBase,");
           vite = vite.replace("start_url: '/',", "start_url: appBase,");
