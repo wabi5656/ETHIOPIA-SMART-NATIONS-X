@@ -698,6 +698,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/scripts/generate-preview-workspace.ts" scripts/generate-preview-workspace.ts
           mkdir -p src/modules/launcher
           cp "$GITHUB_WORKSPACE/src/modules/launcher/SmartAppDrawer.tsx" src/modules/launcher/SmartAppDrawer.tsx
+          cp "$GITHUB_WORKSPACE/src/index.css" src/index.css
           npm install --legacy-peer-deps --no-audit --no-fund
           npx tsx scripts/generate-preview-workspace.ts
           VITE_BASE_PATH=/ETHIOPIA-SMART-NATIONS-X/ VITE_API_BASE_URL=https://esnx.onrender.com npm run build -- --base=/ETHIOPIA-SMART-NATIONS-X/
