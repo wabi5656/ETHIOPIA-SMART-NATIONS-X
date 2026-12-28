@@ -447,11 +447,11 @@ jobs:
           } else { throw new Error('Launcher component missing'); }
 
           // Premium gold opening-screen styling.
-          const cssFile = 'src/index.css';
-          let premiumCss = fs.readFileSync(cssFile, 'utf8');
+          const goldCssFile = 'src/index.css';
+          let premiumCss = fs.readFileSync(goldCssFile, 'utf8');
           if (!premiumCss.includes('ESN-X royal gold identity')) {
             premiumCss += "\n/* ESN-X royal gold identity */\n@keyframes esnxGoldShimmer { 0% { background-position: 0% 50%; filter: drop-shadow(0 0 5px rgba(251,191,36,.22)); } 50% { background-position: 100% 50%; filter: drop-shadow(0 0 18px rgba(251,191,36,.72)); } 100% { background-position: 0% 50%; filter: drop-shadow(0 0 5px rgba(251,191,36,.22)); } }\n@keyframes esnxGoldSweep { 0% { transform: translateX(-130%) rotate(18deg); opacity: 0; } 25% { opacity: .8; } 65% { opacity: .8; } 100% { transform: translateX(230%) rotate(18deg); opacity: 0; } }\n.esnx-gold-title { background: linear-gradient(90deg,#fff7cc,#d6a83c,#fff2b0,#b7791f,#fff8db); background-size: 240% auto; color: transparent !important; background-clip: text; -webkit-background-clip: text; animation: esnxGoldShimmer 3.8s ease-in-out infinite; }\n.esnx-gold-frame { border: 1px solid rgba(250,204,21,.62) !important; box-shadow: 0 0 22px rgba(217,167,54,.16),inset 0 0 22px rgba(217,167,54,.08); }\n.esnx-gold-sweep { position: relative; overflow: hidden; }\n.esnx-gold-sweep::after { content: ''; position: absolute; inset: -40% auto -40% 0; width: 24%; background: linear-gradient(90deg,transparent,rgba(255,244,190,.5),transparent); animation: esnxGoldSweep 2.8s ease-in-out infinite; pointer-events: none; }\n@media (prefers-reduced-motion: reduce) { .esnx-gold-title,.esnx-gold-sweep::after { animation: none !important; } }\n";
-            fs.writeFileSync(cssFile, premiumCss);
+            fs.writeFileSync(goldCssFile, premiumCss);
           }
           if (!premiumCss.includes('.esnx-gold-tile')) {
             premiumCss += "\n.esnx-gold-tile { border: 1px solid rgba(218,165,32,.42); box-shadow: 0 5px 18px rgba(120,83,15,.12), inset 0 0 0 1px rgba(255,245,190,.12); }\n.esnx-gold-tile:focus-visible { outline: 2px solid #facc15; outline-offset: 3px; }\n";
