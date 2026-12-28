@@ -409,6 +409,46 @@ jobs:
             throw new Error('Opening splash component not found.');
           }
 
+
+          // ESN-X customizable launcher background: safe static source strings.
+          const launcherFile = 'src/modules/launcher/SmartAppDrawer.tsx';
+          if (fs.existsSync(launcherFile)) {
+            let launcher = fs.readFileSync(launcherFile, 'utf8');
+            const stateAnchor = "  const [editPins, setEditPins] = useState(false);";
+            const stateCode = "\n  const [wallpaper, setWallpaper] = useState<string>(() => {\n    try { return localStorage.getItem('esnx_launcher_wallpaper_v1') || 'aurora'; } catch { return 'aurora'; }\n  });\n  const [wallpaperPanel, setWallpaperPanel] = useState(false);\n  const wallpaperPresets = [\n    { id: 'aurora', label: 'Emerald Aurora', css: 'radial-gradient(ellipse at 15% 5%,rgba(16,185,129,.22),transparent 42%),linear-gradient(145deg,#f8fafc,#ecfdf5 55%,#e0f2fe)' },\n    { id: 'gold', label: 'Royal Gold', css: 'radial-gradient(ellipse at 85% 0%,rgba(245,190,70,.22),transparent 40%),linear-gradient(145deg,#111827,#1f2937 55%,#3b2f1b)' },\n    { id: 'ocean', label: 'Deep Ocean', css: 'radial-gradient(ellipse at 15% 10%,rgba(56,189,248,.24),transparent 42%),linear-gradient(145deg,#082f49,#0f172a 60%,#164e63)' },\n    { id: 'rose', label: 'Rose Glow', css: 'radial-gradient(ellipse at 80% 0%,rgba(244,114,182,.22),transparent 42%),linear-gradient(145deg,#fff1f2,#fdf2f8 55%,#f5f3ff)' },\n    { id: 'midnight', label: 'Midnight', css: 'linear-gradient(145deg,#020617,#111827 55%,#172554)' }\n  ];\n  const wallpaperStyle = wallpaper.indexOf('data:image/') === 0\n    ? { backgroundImage: 'linear-gradient(rgba(2,6,23,.30),rgba(2,6,23,.42)),url(\"' + wallpaper + '\")', backgroundSize: 'cover', backgroundPosition: 'center' }\n    : { backgroundImage: (wallpaperPresets.find((p) => p.id === wallpaper) || wallpaperPresets[0]).css };\n  const chooseWallpaper = (value: string) => {\n    setWallpaper(value);\n    try { localStorage.setItem('esnx_launcher_wallpaper_v1', value); } catch { /* local storage unavailable */ }\n  };\n  const uploadWallpaper = (file?: File) => {\n    if (!file || !file.type.startsWith('image/')) return;\n    if (file.size > 1500000) { window.alert('Please choose an image smaller than 1.5 MB.'); return; }\n    const reader = new FileReader();\n    reader.onload = () => {\n      const value = String(reader.result || '');\n      try { localStorage.setItem('esnx_launcher_wallpaper_v1', value); setWallpaper(value); }\n      catch { window.alert('Image could not be saved on this device. Choose a smaller photo.'); }\n    };\n    reader.readAsDataURL(file);\n  };\n";
+            if (!launcher.includes('esnx_launcher_wallpaper_v1')) {
+              if (!launcher.includes(stateAnchor)) throw new Error('Launcher state insertion point missing');
+              launcher = launcher.replace(stateAnchor, stateAnchor + stateCode);
+            }
+            const rootAnchor = "className=\"esnx-launcher-enter relative w-full max-w-full space-y-4 overflow-x-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-b from-slate-50 via-white to-emerald-50/30 p-4 shadow-sm sm:p-6 dark:border-slate-800 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950/20\"";
+            if (launcher.includes(rootAnchor)) launcher = launcher.replace(rootAnchor, 'className="esnx-launcher-enter relative w-full max-w-full space-y-4 overflow-x-auto rounded-3xl border border-amber-300/50 p-4 shadow-2xl sm:p-6" style={wallpaperStyle}');
+            const searchAnchor = "      {/* Top Frosted Search Bar */}";
+            const wallpaperPanel = "\n      <section className=\"rounded-2xl border border-amber-300/50 bg-slate-950/75 p-3 text-white shadow-xl backdrop-blur-xl\">\n        <div className=\"flex flex-wrap items-center justify-between gap-2\">\n          <div><p className=\"text-xs font-extrabold tracking-wide text-amber-200\">PERSONALIZE YOUR ESN-X</p><p className=\"text-[11px] text-white/75\">Choose a background or upload your own photo.</p></div>\n          <button type=\"button\" onClick={() => setWallpaperPanel((v) => !v)} className=\"rounded-xl border border-amber-300/60 bg-amber-300/10 px-3 py-2 text-xs font-bold text-amber-100\">{wallpaperPanel ? 'Close' : 'Change background'}</button>\n        </div>\n        {wallpaperPanel && <div className=\"mt-3 space-y-3\">\n          <div className=\"grid grid-cols-2 gap-2 sm:grid-cols-5\">{wallpaperPresets.map((p) => <button key={p.id} type=\"button\" onClick={() => chooseWallpaper(p.id)} className={wallpaper === p.id ? 'min-h-16 rounded-xl border-2 border-amber-300 p-2 text-left text-[11px] font-bold text-amber-100' : 'min-h-16 rounded-xl border-2 border-white/20 p-2 text-left text-[11px] font-bold text-white'} style={{ backgroundImage: p.css }}>{p.label}{wallpaper === p.id ? ' ✓' : ''}</button>)}</div>\n          <label className=\"flex cursor-pointer flex-wrap items-center justify-center gap-2 rounded-xl border border-dashed border-amber-200/60 bg-white/10 px-3 py-3 text-xs font-bold text-amber-100\"><input type=\"file\" accept=\"image/*\" className=\"max-w-full text-[11px]\" onChange={(e) => uploadWallpaper(e.target.files && e.target.files[0])} /> Upload your photo</label>\n          <button type=\"button\" onClick={() => chooseWallpaper('aurora')} className=\"rounded-lg px-3 py-2 text-[11px] font-semibold text-white/75 underline\">Reset background</button>\n        </div>}\n      </section>\n";
+            if (!launcher.includes('PERSONALIZE YOUR ESN-X')) {
+              if (!launcher.includes(searchAnchor)) throw new Error('Launcher panel insertion point missing');
+              launcher = launcher.replace(searchAnchor, wallpaperPanel + searchAnchor);
+            }
+            fs.writeFileSync(launcherFile, launcher);
+          } else { throw new Error('Launcher component missing'); }
+
+          // Premium gold opening-screen styling.
+          const cssFile = 'src/index.css';
+          let premiumCss = fs.readFileSync(cssFile, 'utf8');
+          if (!premiumCss.includes('ESN-X royal gold identity')) {
+            premiumCss += "\n/* ESN-X royal gold identity */\n@keyframes esnxGoldShimmer { 0% { background-position: 0% 50%; filter: drop-shadow(0 0 5px rgba(251,191,36,.22)); } 50% { background-position: 100% 50%; filter: drop-shadow(0 0 18px rgba(251,191,36,.72)); } 100% { background-position: 0% 50%; filter: drop-shadow(0 0 5px rgba(251,191,36,.22)); } }\n@keyframes esnxGoldSweep { 0% { transform: translateX(-130%) rotate(18deg); opacity: 0; } 25% { opacity: .8; } 65% { opacity: .8; } 100% { transform: translateX(230%) rotate(18deg); opacity: 0; } }\n.esnx-gold-title { background: linear-gradient(90deg,#fff7cc,#d6a83c,#fff2b0,#b7791f,#fff8db); background-size: 240% auto; color: transparent !important; background-clip: text; -webkit-background-clip: text; animation: esnxGoldShimmer 3.8s ease-in-out infinite; }\n.esnx-gold-frame { border: 1px solid rgba(250,204,21,.62) !important; box-shadow: 0 0 22px rgba(217,167,54,.16),inset 0 0 22px rgba(217,167,54,.08); }\n.esnx-gold-sweep { position: relative; overflow: hidden; }\n.esnx-gold-sweep::after { content: ''; position: absolute; inset: -40% auto -40% 0; width: 24%; background: linear-gradient(90deg,transparent,rgba(255,244,190,.5),transparent); animation: esnxGoldSweep 2.8s ease-in-out infinite; pointer-events: none; }\n@media (prefers-reduced-motion: reduce) { .esnx-gold-title,.esnx-gold-sweep::after { animation: none !important; } }\n";
+            fs.writeFileSync(cssFile, premiumCss);
+          }
+          const splashFile = 'src/components/LaunchSplashOverlay.tsx';
+          if (fs.existsSync(splashFile)) {
+            let splash = fs.readFileSync(splashFile, 'utf8');
+            splash = splash.replace('bg-gradient-to-br from-slate-950 via-emerald-950 to-slate-900', 'esnx-gold-sweep bg-gradient-to-br from-[#050816] via-[#17130a] to-[#071b19]');
+            splash = splash.replace('text-xl font-extrabold tracking-tight text-white sm:text-3xl', 'esnx-gold-title text-xl font-black tracking-wide text-white sm:text-3xl');
+            splash = splash.replace('border border-emerald-300/25 bg-white/10', 'esnx-gold-frame border border-amber-300/30 bg-white/10');
+            splash = splash.replace('text-emerald-300', 'text-amber-200');
+            splash = splash.replace('text-emerald-100/90', 'text-amber-100/90');
+            fs.writeFileSync(splashFile, splash);
+          }
+
           css = css.replace('overflow-x: hidden;', 'overflow-x: auto;');
           if (!css.includes('ESN-X universal responsive layer')) {
             css += [
