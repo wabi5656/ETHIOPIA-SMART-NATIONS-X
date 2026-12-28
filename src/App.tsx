@@ -1924,8 +1924,8 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <div className="flex min-h-screen">
+    <div className="h-[100dvh] min-h-0 overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <div className="flex h-full min-h-0">
         <aside className="no-print hidden w-72 shrink-0 lg:block">{sidebarContent}</aside>
 
         {mobileMenuOpen && (
@@ -1938,7 +1938,7 @@ export default function App() {
           </div>
         )}
 
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
           <header className="no-print sticky top-0 z-20 flex h-16 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 backdrop-blur-xs dark:border-slate-800 dark:bg-slate-900/95 sm:gap-4 sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <button
@@ -2059,7 +2059,7 @@ export default function App() {
             </div>
           </header>
 
-          <main className="mx-auto w-full min-w-0 max-w-[1320px] flex-1 overflow-x-auto p-3 sm:p-6">
+          <main className="esnx-scroll-surface mx-auto min-h-0 w-full min-w-0 max-w-[1320px] flex-1 overflow-auto overscroll-contain p-3 sm:p-6">
             {showStatusBanners && bannerError && (
               <div className="mb-5 flex items-center justify-between gap-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
                 <span>{bannerError}</span>
