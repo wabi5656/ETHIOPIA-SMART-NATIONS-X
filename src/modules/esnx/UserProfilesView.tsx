@@ -550,7 +550,7 @@ export const UserProfilesView: React.FC<UserProfilesViewProps> = ({
 
       {/* Admin Account Governance Directory */}
       {isAdmin && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+        <div id="esnx-profile-directory" className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-slate-100">
             {t('profiles.accountDirectory')} ({userAccounts.length})
           </h3>
