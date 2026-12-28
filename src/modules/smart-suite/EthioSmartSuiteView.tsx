@@ -250,7 +250,29 @@ export const EthioSmartSuiteView: React.FC<EthioSmartSuiteViewProps> = ({
   const breakEvenMonths = monthlyProfitEst > 0 ? Math.ceil((Number(bpBudget) || 0) / monthlyProfitEst) : null;
 
   const renderWorkspace = () => {
-    if (activeEntry.targetModule) {
+    // Keep the built-in workspaces reachable. Every catalog item has a related
+    // profile target, but the 16 tools below also provide their own interactive
+    // workspace and must not be short-circuited into a navigation-only card.
+    const hasBuiltInWorkspace = [
+      'ai-super-agent',
+      'voice-universal',
+      'digital-twin',
+      'predictive-intelligence',
+      'job-match-ai',
+      'document-ai',
+      'open-data',
+      'digital-life-wallet',
+      'one-click-life',
+      'business-launchpad',
+      'trust-esign',
+      'smart-queue',
+      'supply-chain',
+      'climate-disaster',
+      'innovation-market',
+      'life-command-center',
+    ].includes(activeEntry.id);
+
+    if (activeEntry.targetModule && !hasBuiltInWorkspace) {
       return (
         <div className="space-y-4">
           <p className="break-words text-sm font-medium text-slate-900 dark:text-slate-100">
