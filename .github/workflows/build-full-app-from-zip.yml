@@ -431,7 +431,7 @@ jobs:
             const statusComment = '      {/* Compact v4.0 Network, Low-Data & Sync Bar */}';
             if (!launcher.includes('ESN-X PROFILE & LIVE STATUS')) {
               if (!launcher.includes(statusComment)) throw new Error('Launcher profile insertion point missing');
-              launcher = launcher.replace(statusComment, statusComment + '\\n      <div className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-[.22em] text-amber-200"><span className="h-2 w-2 rounded-full bg-amber-300 shadow-[0_0_12px_#fbbf24]" /> ESN-X PROFILE & LIVE STATUS</div>');
+              launcher = launcher.replace(statusComment, statusComment + '\n      <div className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-[.22em] text-amber-200"><span className="h-2 w-2 rounded-full bg-amber-300 shadow-[0_0_12px_#fbbf24]" /> ESN-X PROFILE & LIVE STATUS</div>');
             }
             launcher = launcher.replace('text-slate-600 dark:text-slate-300', 'text-amber-100/90');
             launcher = launcher.replace('border-slate-200/70 pb-3', 'border-amber-300/25 pb-3');
@@ -586,7 +586,7 @@ jobs:
           if (!serverSource.includes("Access-Control-Allow-Credentials")) {
             serverSource = serverSource.replace(
               "res.setHeader('Access-Control-Allow-Origin', origin);",
-              "res.setHeader('Access-Control-Allow-Origin', origin);\\n          res.setHeader('Access-Control-Allow-Credentials', 'true');\\n          res.setHeader('Access-Control-Max-Age', '600');"
+              "res.setHeader('Access-Control-Allow-Origin', origin);\n          res.setHeader('Access-Control-Allow-Credentials', 'true');\n          res.setHeader('Access-Control-Max-Age', '600');"
             );
           }
           if (!serverSource.includes('Access-Control-Allow-Methods')) {
@@ -628,8 +628,8 @@ jobs:
           import { buildPublicPreviewWorkspace } from '../server/src/db.ts';
           const workspace = buildPublicPreviewWorkspace();
           writeFileSync('src/data/previewWorkspace.ts',
-            "import type { WorkspaceData } from '../types/uems.ts';\\nexport const PREVIEW_WORKSPACE = " +
-            JSON.stringify(workspace) + " as WorkspaceData;\\n", 'utf8');
+            "import type { WorkspaceData } from '../types/uems.ts';\nexport const PREVIEW_WORKSPACE = " +
+            JSON.stringify(workspace) + " as WorkspaceData;\n", 'utf8');
           console.log('Generated schema-complete offline workspace.');
           `);
           fs.writeFileSync('render.yaml', `services:
