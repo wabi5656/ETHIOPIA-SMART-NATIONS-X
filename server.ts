@@ -33,27 +33,18 @@ async function startServer() {
     }
     const origin = req.headers.origin;
     const host = (req.headers['x-forwarded-host'] || req.headers.host || '').toString().split(',')[0].trim();
-    const allowedOrigins = (process.env.CORS_ORIGIN || '')
-      .split(',')
-      .map((value) => value.trim())
-      .filter(Boolean);
-    let originAllowed = false;
-    if (origin) {
+    if (origin && host) {
       try {
         const parsed = new URL(origin);
-        originAllowed = parsed.host === host || allowedOrigins.includes(parsed.origin);
+        if (parsed.host === host || (process.env.CORS_ORIGIN || '').split(',').map((value) => value.trim()).includes(parsed.origin)) {
+          res.setHeader('Access-Control-Allow-Origin', origin);
+          res.setHeader('Vary', 'Origin');
+          res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+          res.setHeader('Access-Control-Allow-Headers', req.headers['access-control-request-headers'] || 'Authorization,Content-Type');
+          if (req.method === 'OPTIONS') { res.status(204).end(); return; }
+        }
       } catch {
         // ignore invalid Origin
-      }
-    }
-    if (origin && originAllowed) {
-      res.setHeader('Access-Control-Allow-Origin', origin);
-      res.setHeader('Vary', 'Origin');
-      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
-      res.setHeader('Access-Control-Allow-Headers', req.headers['access-control-request-headers'] || 'Authorization,Content-Type');
-      if (req.method === 'OPTIONS') {
-        res.status(204).end();
-        return;
       }
     }
     next();
