@@ -427,7 +427,7 @@ jobs:
     { id: 'midnight', label: 'Midnight', css: 'linear-gradient(145deg,#020617,#111827 55%,#172554)' },
   ];
   const wallpaperStyle = wallpaper.startsWith('data:image/')
-    ? { backgroundImage: `linear-gradient(rgba(2,6,23,.30),rgba(2,6,23,.42)),url("${wallpaper}")`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'fixed' as const }
+    ? { backgroundImage: 'linear-gradient(rgba(2,6,23,.30),rgba(2,6,23,.42)),url("' + wallpaper + '")', backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'fixed' as const }
     : { backgroundImage: wallpaperPresets.find((p) => p.id === wallpaper)?.css || wallpaperPresets[0].css };
   const chooseWallpaper = (value: string) => {
     setWallpaper(value);
@@ -460,7 +460,7 @@ jobs:
           <button type="button" onClick={() => setWallpaperPanel((v) => !v)} className="rounded-xl border border-amber-300/50 bg-amber-300/10 px-3 py-2 text-xs font-bold text-amber-100">{wallpaperPanel ? 'Close wallpaper' : 'Change background'}</button>
         </div>
         {wallpaperPanel && <div className="mt-3 space-y-3">
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">{wallpaperPresets.map((p) => <button key={p.id} type="button" onClick={() => chooseWallpaper(p.id)} className={`min-h-16 rounded-xl border-2 p-2 text-left text-[11px] font-bold ${wallpaper === p.id ? 'border-amber-300 text-amber-100' : 'border-white/20 text-white'}`} style={{ backgroundImage: p.css }}>{p.label}{wallpaper === p.id ? ' ✓' : ''}</button>)}</div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">{wallpaperPresets.map((p) => <button key={p.id} type="button" onClick={() => chooseWallpaper(p.id)} className={wallpaper === p.id ? 'min-h-16 rounded-xl border-2 border-amber-300 p-2 text-left text-[11px] font-bold text-amber-100' : 'min-h-16 rounded-xl border-2 border-white/20 p-2 text-left text-[11px] font-bold text-white'} style={{ backgroundImage: p.css }}>{p.label}{wallpaper === p.id ? ' ✓' : ''}</button>)}</div>
           <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-amber-200/60 bg-white/10 px-3 py-3 text-xs font-bold text-amber-100"><input type="file" accept="image/*" className="max-w-[190px] text-[11px]" onChange={(e) => uploadWallpaper(e.target.files?.[0])} /> Upload your own photo</label>
           <button type="button" onClick={() => chooseWallpaper('aurora')} className="rounded-lg px-3 py-2 text-[11px] font-semibold text-white/75 underline">Reset background</button>
         </div>}
