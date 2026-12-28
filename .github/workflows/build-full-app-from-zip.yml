@@ -343,6 +343,8 @@ jobs:
           } else if (!app.includes("activeModule !== 'dashboard' && showQuickBar && (")) {
             throw new Error('Bottom quick action bar insertion point not found.');
           }
+          app = app.replace('{activeModule !== \'dashboard\' && <div className="h-16 no-print" aria-hidden="true" />}', '{activeModule !== \'dashboard\' && showQuickBar && <div className="h-16 no-print" aria-hidden="true" />}');
+          app = app.replace('hidden rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-500 xl:inline-block dark:bg-slate-800 dark:text-slate-400', 'hidden');
           const settingsAnchor = "                  <SettingsOfflineView\n                    mode={";
           if (!app.includes("showQuickBar={showQuickBar}")) {
             if (!app.includes(settingsAnchor)) throw new Error('Settings component call insertion point not found.');
