@@ -461,12 +461,12 @@ export const SmartAppDrawer: React.FC<Props> = ({
         key={item.id}
         type="button"
         onClick={() => (editPins ? toggleFavorite(item.key) : handleOpenApp(item.key))}
-        className="esnx-icon-pop group relative flex min-w-0 flex-col items-center rounded-2xl p-2 text-center transition-transform duration-150 hover:bg-slate-100/80 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 dark:hover:bg-amber-300/10 esnx-gold-tile"
+        className="esnx-icon-pop group relative flex min-w-0 flex-col items-center justify-start rounded-2xl p-1.5 text-center transition-transform duration-150 hover:bg-slate-100/80 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 dark:hover:bg-amber-300/10 esnx-gold-tile"
         style={{ animationDelay: `${delayMs}ms` }}
         title={item.label}
       >
         <div
-          className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] text-white shadow-sm transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-md sm:h-16 sm:w-16 ${item.tileClass}`}
+          className={`relative flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-[18px] text-white shadow-md ring-1 ring-white/30 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-lg sm:h-[68px] sm:w-[68px] ${item.tileClass}`}
         >
           <Icon className="h-7 w-7 sm:h-8 sm:w-8" />
           {showDot && (
@@ -485,7 +485,7 @@ export const SmartAppDrawer: React.FC<Props> = ({
             </span>
           )}
         </div>
-        <span className="mt-2 line-clamp-2 w-full break-words text-[11px] font-semibold leading-tight text-slate-800 sm:text-xs dark:text-slate-100">
+        <span className="mt-2 min-h-[2.5em] w-full whitespace-normal break-words text-[12px] font-bold leading-[1.25] text-slate-900 drop-shadow-[0_1px_1px_rgba(255,255,255,0.65)] sm:text-[13px] dark:text-white">
           {item.label}
         </span>
       </button>
@@ -775,7 +775,7 @@ export const SmartAppDrawer: React.FC<Props> = ({
                 key={letter}
                 type="button"
                 onClick={() => jumpToLetter(letter)}
-                className="flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold text-slate-600 hover:bg-emerald-600 hover:text-white dark:text-slate-300"
+                className="flex h-[19px] w-[19px] shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold text-slate-700 hover:bg-emerald-600 hover:text-white dark:text-slate-100"
               >
                 {letter}
               </button>
