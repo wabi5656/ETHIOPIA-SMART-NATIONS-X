@@ -554,7 +554,8 @@ jobs:
           if (!mainSource.includes('VITE_API_BASE_URL')) {
             const mountLine = "createRoot(document.getElementById('root')!).render(<App />);";
             const apiBridge = `// GitHub Pages routes API requests to the Render backend; Render remains same-origin.
-            const apiBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\\/+$/, '');
+            let apiBase = import.meta.env.VITE_API_BASE_URL || '';
+            while (apiBase.endsWith('/')) apiBase = apiBase.slice(0, -1);
             if (apiBase) {
               const nativeFetch = window.fetch.bind(window);
               window.fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
@@ -643,6 +644,38 @@ jobs:
                 - key: DATABASE_URL
                   sync: false
           `);
+          // Preserve a clean source HTML entry for Render. The repository root
+          // is later overlaid with the compiled GitHub Pages site.
+          fs.copyFileSync('index.html', 'index.render.html');
+          fs.writeFileSync('Dockerfile', `FROM node:24-alpine AS builder
+          WORKDIR /app
+          COPY package*.json ./
+          RUN npm ci --legacy-peer-deps
+          COPY . .
+          COPY index.render.html ./index.html
+          ENV VITE_BASE_PATH=/
+          RUN npm run build
+
+          FROM node:24-alpine AS runner
+          WORKDIR /app
+          ENV NODE_ENV=production
+          ENV PORT=3000
+          COPY package*.json ./
+          RUN npm ci --omit=dev --legacy-peer-deps && npm install --no-save --legacy-peer-deps tsx
+          COPY --from=builder /app/dist ./dist
+          COPY --from=builder /app/public ./public
+          COPY --from=builder /app/server ./server
+          COPY --from=builder /app/src ./src
+          COPY --from=builder /app/server.ts ./server.ts
+          COPY --from=builder /app/tsconfig.json ./tsconfig.json
+          COPY --from=builder /app/metadata.json ./metadata.json
+          RUN mkdir -p /app/data/student-vault-backups && chown -R node:node /app
+          USER node
+          EXPOSE 3000
+          HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD wget -qO- http://127.0.0.1:${PORT}/api/health || exit 1
+          CMD ["npx", "tsx", "server.ts"]
+          `);
+
           NODE
 
       - name: Install Node.js
