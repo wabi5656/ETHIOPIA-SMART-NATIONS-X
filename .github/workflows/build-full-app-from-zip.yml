@@ -176,8 +176,9 @@ jobs:
               invoices: [], financeTransactions: [], attendance: [], notifications: [],
               auditLogs: [], idCards: [], studentBleTokens: [],
               studentProtection: {
-                deletionRequests: [], auditEntries: [], encryptedBackups: [],
-                autoBackupEnabled: true,
+                totalRegistered: 0, activeCount: 0, archivedCount: 0,
+                pendingDeletionRequests: 0, blockedAttemptsCount: 0,
+                backupCount: 0, autoBackupEnabled: true,
               },
             };
           }
@@ -202,7 +203,6 @@ jobs:
           writeFileSync('src/data/previewWorkspace.ts', output, 'utf8');
           console.log('Generated safe offline preview workspace.');
           TS
-          npx tsx scripts/generate-preview-workspace.ts
 
 
           echo "ZIP source extracted and missing catalog indexes supplied."
@@ -274,6 +274,7 @@ jobs:
         working-directory: /tmp/esnx-app
         run: |
           npm install --legacy-peer-deps --no-audit --no-fund
+          npx tsx scripts/generate-preview-workspace.ts
           npm run build -- --base=/ETHIOPIA-SMART-NATIONS-X/
 
       - name: Publish built application to GitHub Pages branch
