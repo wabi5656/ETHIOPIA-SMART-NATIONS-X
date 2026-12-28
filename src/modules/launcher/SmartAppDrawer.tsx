@@ -670,86 +670,19 @@ export const SmartAppDrawer: React.FC<Props> = ({
         <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
           No apps match &ldquo;{query}&rdquo;.
         </div>
-      ) : viewMode === 'swipe' ? (
-        <div className="space-y-3">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
-            {pages.map((p, idx) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => scrollToPage(idx)}
-                className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                  activePage === idx
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200'
-                }`}
-              >
-                {p.title}
-              </button>
-            ))}
-          </div>
-
-          <div
-            ref={pagerRef}
-            onScroll={handlePagerScroll}
-            className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth"
-          >
-            {pages.map((page) => (
-              <section
-                key={page.id}
-                className="w-full shrink-0 snap-start pr-1"
-                aria-label={page.title}
-              >
-                <div className="mb-3 flex items-center justify-between">
-                  <h2 className="text-sm font-bold text-slate-900 dark:text-white">{page.title}</h2>
-                  <span className="text-xs text-slate-500 dark:text-slate-400">
-                    {page.items.length} apps
-                  </span>
-                </div>
-                <div className="grid grid-cols-4 gap-2 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8">
-                  {page.items.map((item, idx) => renderTile(item, idx))}
-                </div>
-              </section>
-            ))}
-          </div>
-
-          {pages.length > 1 && (
-            <div className="flex items-center justify-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => scrollToPage(activePage - 1)}
-                disabled={activePage === 0}
-                className="rounded-full border border-slate-200 bg-white p-1.5 text-slate-700 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                aria-label="Previous page"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <div className="flex items-center gap-1.5">
-                {pages.map((p, idx) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => scrollToPage(idx)}
-                    aria-label={`Page ${idx + 1}: ${p.title}`}
-                    className={`h-2 rounded-full transition-all ${
-                      activePage === idx
-                        ? 'w-6 bg-emerald-600'
-                        : 'w-2 bg-slate-300 hover:bg-slate-400 dark:bg-slate-700'
-                    }`}
-                  />
-                ))}
+       ) : viewMode === 'swipe' ? (
+        <div className="space-y-5">
+          {pages.map((page) => (
+            <section key={page.id} aria-label={page.title} className="scroll-mt-24">
+              <div className="mb-3 flex items-center justify-between border-b border-amber-300/30 pb-1.5">
+                <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">{page.title}</h2>
+                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{page.items.length} apps</span>
               </div>
-              <button
-                type="button"
-                onClick={() => scrollToPage(activePage + 1)}
-                disabled={activePage >= pages.length - 1}
-                className="rounded-full border border-slate-200 bg-white p-1.5 text-slate-700 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                aria-label="Next page"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-          )}
+              <div className="grid grid-cols-4 gap-2 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8">
+                {page.items.map((item, idx) => renderTile(item, idx))}
+              </div>
+            </section>
+          ))}
         </div>
       ) : (
         <div className="relative pr-7">
