@@ -346,3 +346,26 @@ main [class*="line-clamp"] { -webkit-line-clamp: unset !important; line-clamp: u
   .esnx-launcher-enter .grid > button { min-height: 108px; padding: .35rem .2rem; }
   .esnx-launcher-enter .grid > button > div:first-child { width: 60px; height: 60px; }
 }
+
+
+/* ESN-X Miracle universal two-axis touch scrolling (mobile/tablet/desktop) */
+html, body, #root { width: 100%; height: 100%; min-height: 100%; }
+html, body { overflow: hidden !important; overscroll-behavior: none; }
+.esnx-scroll-surface {
+  min-height: 0 !important;
+  min-width: 0 !important;
+  overflow: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  scroll-behavior: smooth;
+}
+.esnx-scroll-surface > * { min-width: 0; max-width: 100%; }
+.esnx-scroll-surface img, .esnx-scroll-surface video, .esnx-scroll-surface canvas { max-width: 100%; }
+@media (max-width: 768px) {
+  .esnx-scroll-surface { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+  .esnx-scroll-surface, .esnx-scroll-surface * { overscroll-behavior: contain; }
+}
+@media (prefers-reduced-motion: reduce) { .esnx-scroll-surface { scroll-behavior: auto; } }
