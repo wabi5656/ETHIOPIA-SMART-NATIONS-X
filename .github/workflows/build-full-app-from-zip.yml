@@ -158,7 +158,8 @@ jobs:
           fi
 
           # Provide a safe offline workspace so the static Pages app can render.
-          cat > src/data/previewWorkspace.ts <<'TS'
+          mkdir -p /tmp/esnx-app/src/data
+          cat > /tmp/esnx-app/src/data/previewWorkspace.ts <<'TS'
           import type { WorkspaceData } from '../types/uems.ts';
           const empty: unknown[] = [];
           const safeEmpty = new Proxy(empty, {
