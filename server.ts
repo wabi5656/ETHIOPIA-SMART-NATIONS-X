@@ -37,7 +37,8 @@ async function startServer() {
       try {
         const parsed = new URL(origin);
         if (parsed.host === host || (process.env.CORS_ORIGIN || '').split(',').map((value) => value.trim()).includes(parsed.origin)) {
-          res.setHeader('Access-Control-Allow-Origin', origin);\n          res.setHeader('Access-Control-Allow-Credentials', 'true');\n          res.setHeader('Access-Control-Max-Age', '600');
+          res.setHeader('Access-Control-Allow-Origin', origin);
+          res.setHeader('Access-Control-Allow-Credentials', 'true');\n          res.setHeader('Access-Control-Max-Age', '600');
           res.setHeader('Vary', 'Origin');
           res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
           res.setHeader('Access-Control-Allow-Headers', req.headers['access-control-request-headers'] || 'Authorization,Content-Type');
