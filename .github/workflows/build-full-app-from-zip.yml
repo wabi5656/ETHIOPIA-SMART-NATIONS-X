@@ -306,7 +306,7 @@ jobs:
           if (!main.includes('class EsnxAppErrorBoundary')) {
             const importLine = "import { createRoot } from 'react-dom/client';";
             if (!main.includes("from 'react';")) {
-              main = main.replace(importLine, importLine + "\\nimport { Component, type ErrorInfo, type ReactNode } from 'react';");
+              main = main.replace(importLine, importLine + "\nimport { Component, type ErrorInfo, type ReactNode } from 'react';");
             }
             const boundary = `
 class EsnxAppErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
@@ -339,7 +339,7 @@ class EsnxAppErrorBoundary extends Component<{ children: ReactNode }, { hasError
 `;
             const renderLine = 'createRoot(document.getElementById(\'root\')!).render(<App />);';
             if (!main.includes(renderLine)) throw new Error('React root render line not found.');
-            main = main.replace(renderLine, boundary + "\\ncreateRoot(document.getElementById('root')!).render(<EsnxAppErrorBoundary><App /></EsnxAppErrorBoundary>);");
+            main = main.replace(renderLine, boundary + "\ncreateRoot(document.getElementById('root')!).render(<EsnxAppErrorBoundary><App /></EsnxAppErrorBoundary>);");
             fs.writeFileSync(mainFile, main);
           }
 
@@ -415,8 +415,8 @@ main { scroll-margin-top: 76px; }
           import { buildPublicPreviewWorkspace } from '../server/src/db.ts';
           const workspace = buildPublicPreviewWorkspace();
           writeFileSync('src/data/previewWorkspace.ts',
-            "import type { WorkspaceData } from '../types/uems.ts';\\nexport const PREVIEW_WORKSPACE = " +
-            JSON.stringify(workspace) + " as WorkspaceData;\\n", 'utf8');
+            "import type { WorkspaceData } from '../types/uems.ts';\nexport const PREVIEW_WORKSPACE = " +
+            JSON.stringify(workspace) + " as WorkspaceData;\n", 'utf8');
           console.log('Generated schema-complete offline workspace.');
           `);
           fs.writeFileSync('render.yaml', `services:
