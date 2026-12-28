@@ -317,7 +317,7 @@ jobs:
               '.esnx-premium-panel { border: 1px solid rgba(148,163,184,.22); box-shadow: 0 12px 36px rgba(15,23,42,.055); }',
               '@media (max-width: 640px) { button, [role="button"] { min-height: 38px; } main { padding-bottom: max(1rem, env(safe-area-inset-bottom)); } }',
               '@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } button:not(:disabled), a { transition: none !important; } }'
-            ].join('\\n') + '\\n';
+            ].join('\n') + '\n';
             fs.writeFileSync(cssFile, css);
           }
 
