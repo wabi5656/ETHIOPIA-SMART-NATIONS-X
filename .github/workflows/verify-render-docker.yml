@@ -1,4 +1,5 @@
 name: Verify ESNX Render Docker build
+# Re-run validation after the Node 24 and API bridge fixes.
 
 on:
   push:
