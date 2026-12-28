@@ -156,6 +156,28 @@ jobs:
             }
           TS
           fi
+
+          # Build a safe, data-free preview workspace so GitHub Pages can render
+          # every module shell even when no API server is attached.
+          mkdir -p scripts
+          cat > scripts/generate-preview-workspace.ts <<'TS'
+          import { writeFileSync } from 'node:fs';
+          import { buildPublicPreviewWorkspace } from '../server/src/db.ts';
+          const workspace = buildPublicPreviewWorkspace();
+          const output = "import type { WorkspaceData } from '../types/uems.ts';\\nexport const PREVIEW_WORKSPACE = " +
+            JSON.stringify(workspace) + " as WorkspaceData;\\n";
+          writeFileSync('src/data/previewWorkspace.ts', output, 'utf8');
+          console.log('Generated safe offline preview workspace.');
+          TS
+          npx tsx scripts/generate-preview-workspace.ts
+
+
+          const dbFile = 'server/src/db.ts';
+          let dbSource = fs.readFileSync(dbFile, 'utf8');
+          if (!dbSource.includes('export function buildPublicPreviewWorkspace')) {
+            dbSource = dbSource.replace("export function pushServerErrorLog(level: 'error' | 'warn', reqPath: string, code: string, message: string): void {", "\nexport function buildPublicPreviewWorkspace(): WorkspaceData {\n  const workspace = toPublicWorkspace(createInitialSeed());\n  return {\n    ...workspace,\n    // Never ship seeded/demo personal records as if they belonged to a real user.\n    userProfiles: [],\n    skillsPassports: [],\n    employmentApplications: [],\n    students: [],\n    teachers: [],\n    nationalIdentities: [],\n    transfers: [],\n    certificates: [],\n    scholarshipApplications: [],\n    aiLogs: [],\n    syncLogs: [],\n    userAccounts: [],\n    registrationPayments: [],\n    biometricDevices: [],\n    biometricConsents: [],\n    studentBiometrics: [],\n    marks: [],\n    behaviourNotes: [],\n    invoices: [],\n    financeTransactions: [],\n    attendance: [],\n    notifications: [],\n    auditLogs: [],\n    idCards: [],\n    studentBleTokens: [],\n    studentProtection: {\n      deletionRequests: [],\n      auditEntries: [],\n      encryptedBackups: [],\n      autoBackupEnabled: true,\n    },\n  };\n}\n\nexport function pushServerErrorLog(level: 'error' | 'warn', reqPath: string, code: string, message: string): void {");
+            fs.writeFileSync(dbFile, dbSource);
+          }
           echo "ZIP source extracted and missing catalog indexes supplied."
 
       - name: Configure GitHub Pages project path
@@ -177,6 +199,32 @@ jobs:
             "const appPath = pathname.replace(/^\\/ETHIOPIA-SMART-NATIONS-X(?=\\/|$)/, '') || '/';\n  const normalized = appPath.replace(/\\/+$/, '').toLowerCase() || '/';"
           );
           fs.writeFileSync(routeFile, routes);
+          // Make the static GitHub Pages build open immediately without requiring
+          // an unavailable /api/workspace endpoint. Live API data still replaces
+          // this preview workspace whenever a backend is configured.
+          const appFile = 'src/App.tsx';
+          let app = fs.readFileSync(appFile, 'utf8');
+          if (!app.includes("import { PREVIEW_WORKSPACE } from './data/previewWorkspace.ts';")) {
+            app = app.replace(
+              "import { MASTER_PLAN_CATALOG } from './data/masterPlanCatalog.ts';",
+              "import { PREVIEW_WORKSPACE } from './data/previewWorkspace.ts';\\nimport { MASTER_PLAN_CATALOG } from './data/masterPlanCatalog.ts';"
+            );
+          }
+          app = app.replace(
+            "const [workspace, setWorkspace] = useState<WorkspaceData | null>(null);",
+            "const [workspace, setWorkspace] = useState<WorkspaceData | null>(PREVIEW_WORKSPACE);"
+          );
+          app = app.replace("const [loading, setLoading] = useState(true);", "const [loading, setLoading] = useState(false);");
+          app = app.replace(
+            "const cachedWs = await readOfflineSnapshot<WorkspaceData>('workspace_v1');",
+            "const cachedWs = await readOfflineSnapshot<WorkspaceData>('workspace_v1');"
+          );
+          app = app.replace(
+            "        } else {\n          setBannerError(err instanceof Error ? err.message : t('common.networkError'));\n        }",
+            "        } else {\n          setWorkspace(PREVIEW_WORKSPACE);\n          setBannerError('Preview mode: API server is not connected. Menus can open, but cloud saving and sign-in require the backend.');\n        }"
+          );
+          fs.writeFileSync(appFile, app);
+
           const viteFile = 'vite.config.ts';
           let vite = fs.readFileSync(viteFile, 'utf8');
           vite = vite.replace("id: '/',", "id: '/ETHIOPIA-SMART-NATIONS-X/',");
