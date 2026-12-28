@@ -446,7 +446,7 @@ jobs:
               'main [class*="line-clamp"] { -webkit-line-clamp: unset !important; line-clamp: unset !important; }',
               '@media (max-width: 640px) { main { padding-inline: max(.75rem, env(safe-area-inset-left)); } main .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); } }',
               '.esnx-splash-author { display: inline-flex; align-items: center; justify-content: center; max-width: 100%; overflow-wrap: anywhere; }'
-            ].join('\\n') + '\\n';
+            ].join('\n') + '\n';
           }
           fs.writeFileSync(cssFile, css);
 
