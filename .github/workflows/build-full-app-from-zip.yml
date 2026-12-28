@@ -1,0 +1,110 @@
+name: Build full ESNX application from uploaded ZIP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-full-app-from-zip.yml"
+      - "all-this-application-ZIP (2).zip"
+      - "ESNX_MIRACLE_X_3.0_DOWNLOAD.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: esnx-full-app-build
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract complete source ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/esnx-source
+          for archive in "all-this-application-ZIP (2).zip" "ESNX_MIRACLE_X_3.0_DOWNLOAD.zip" "ESNX_VERSION_6_UNIVERSAL_RELEASE_SOURCE.zip" "ETHIOPIA-SMART-NATIONS-X-APK-BUILD-READY.zip"; do
+            [ -f "$archive" ] || continue
+            rm -rf /tmp/esnx-source/*
+            unzip -q "$archive" -d /tmp/esnx-source
+            app_file="$(find /tmp/esnx-source -type f -path '*/src/App.tsx' -print -quit)"
+            package_file="$(find /tmp/esnx-source -type f -name package.json -print -quit)"
+            if [ -n "$app_file" ] && [ -n "$package_file" ]; then
+              app_root="$(dirname "$(dirname "$app_file")")"
+              if [ -f "$app_root/package.json" ]; then
+                echo "Using source archive: $archive"
+                mkdir -p /tmp/esnx-app
+                cp -a "$app_root"/. /tmp/esnx-app/
+                break
+              fi
+            fi
+          done
+          test -f /tmp/esnx-app/package.json
+          test -f /tmp/esnx-app/src/App.tsx
+          echo "Full React source extracted."
+
+      - name: Configure GitHub Pages project path
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /tmp/esnx-app
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const base = '/ETHIOPIA-SMART-NATIONS-X';
+          const routeFile = 'src/utils/routeMap.ts';
+          let routes = fs.readFileSync(routeFile, 'utf8');
+          routes = routes.replace(
+            "return MODULE_ROUTE_MAP[moduleKey] || '/system/dashboard';",
+            "return `${base}${MODULE_ROUTE_MAP[moduleKey] || '/system/dashboard'}`;"
+          );
+          routes = routes.replace(
+            "const normalized = pathname.replace(/\\/+$/, '').toLowerCase() || '/';",
+            "const appPath = pathname.replace(/^\\/ETHIOPIA-SMART-NATIONS-X(?=\\/|$)/, '') || '/';\n  const normalized = appPath.replace(/\\/+$/, '').toLowerCase() || '/';"
+          );
+          fs.writeFileSync(routeFile, routes);
+          const viteFile = 'vite.config.ts';
+          let vite = fs.readFileSync(viteFile, 'utf8');
+          vite = vite.replace("id: '/',", "id: '/ETHIOPIA-SMART-NATIONS-X/',");
+          vite = vite.replace("start_url: '/',", "start_url: '/ETHIOPIA-SMART-NATIONS-X/',");
+          vite = vite.replace("scope: '/',", "scope: '/ETHIOPIA-SMART-NATIONS-X/',");
+          vite = vite.replace("navigateFallback: '/index.html',", "navigateFallback: '/ETHIOPIA-SMART-NATIONS-X/index.html',");
+          fs.writeFileSync(viteFile, vite);
+          if (!routes.includes("const appPath = pathname.replace")) {
+            throw new Error('Could not patch route resolver for GitHub Pages path.');
+          }
+          NODE
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: /tmp/esnx-app/package.json
+
+      - name: Install dependencies and build all modules
+        working-directory: /tmp/esnx-app
+        run: |
+          npm install --no-audit --no-fund
+          npm run build -- --base=/ETHIOPIA-SMART-NATIONS-X/
+
+      - name: Publish built application to GitHub Pages branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f /tmp/esnx-app/dist/index.html
+          cp -a /tmp/esnx-app/dist/. .
+          touch .nojekyll
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Built application is already up to date."
+            exit 0
+          fi
+          git commit -m "Publish complete ZIP application to GitHub Pages"
+          git push origin HEAD:main
