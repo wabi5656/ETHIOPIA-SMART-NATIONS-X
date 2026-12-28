@@ -279,6 +279,98 @@ jobs:
           );
           fs.writeFileSync(appFile, app);
 
+          // Make module navigation feel immediate and always return the user to
+          // the top of the newly opened module on phones and desktop.
+          const navigationPatch = `const navigateToModule = useCallback((mod: ModuleKey) => {
+            setActiveModule(mod);
+            setMobileMenuOpen(false);
+            if (typeof window !== 'undefined') {
+              const targetPath = getRouteForModule(mod);
+              if (window.location.pathname !== targetPath) {
+                window.history.pushState({ module: mod }, '', targetPath);
+              }
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }, []);`;
+          const navigationStart = app.indexOf('const navigateToModule = useCallback((mod: ModuleKey) => {');
+          const navigationEnd = navigationStart >= 0 ? app.indexOf('\n  }, []);', navigationStart) : -1;
+          if (navigationStart >= 0 && navigationEnd >= 0) {
+            app = app.slice(0, navigationStart) + navigationPatch + app.slice(navigationEnd + '\n  }, []);'.length);
+            fs.writeFileSync(appFile, app);
+          }
+
+          // Catch unexpected React rendering errors so users never get a blank
+          // white screen with no recovery action.
+          const mainFile = 'src/main.tsx';
+          let main = fs.readFileSync(mainFile, 'utf8');
+          if (!main.includes('class EsnxAppErrorBoundary')) {
+            const importLine = "import { createRoot } from 'react-dom/client';";
+            if (!main.includes("from 'react';")) {
+              main = main.replace(importLine, importLine + "\\nimport { Component, type ErrorInfo, type ReactNode } from 'react';");
+            }
+            const boundary = `
+class EsnxAppErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('ESN-X rendering error:', error, info.componentStack);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, background: 'linear-gradient(135deg,#071b2c,#102f46 55%,#064e3b)', color: '#fff', fontFamily: 'system-ui,sans-serif' }}>
+          <section style={{ width: 'min(100%,520px)', padding: 28, borderRadius: 24, border: '1px solid rgba(255,255,255,.2)', background: 'rgba(255,255,255,.09)', boxShadow: '0 24px 80px rgba(0,0,0,.28)', textAlign: 'center' }}>
+            <div style={{ fontSize: 13, letterSpacing: 3, color: '#a7f3d0', fontWeight: 800 }}>ETHIOPIA SMART NATIONS X</div>
+            <h1 style={{ fontSize: 26, margin: '14px 0 8px' }}>App restart needed</h1>
+            <p style={{ color: '#dbeafe', lineHeight: 1.6 }}>A screen could not be opened. Reload the app to continue. Your existing database has not been changed by this recovery screen.</p>
+            <button onClick={() => window.location.reload()} style={{ marginTop: 18, padding: '12px 20px', borderRadius: 12, background: '#10b981', color: '#052e24', fontWeight: 800, cursor: 'pointer' }}>Reload ESN-X</button>
+          </section>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+`;
+            const renderLine = 'createRoot(document.getElementById(\'root\')!).render(<App />);';
+            if (!main.includes(renderLine)) throw new Error('React root render line not found.');
+            main = main.replace(renderLine, boundary + "\\ncreateRoot(document.getElementById('root')!).render(<EsnxAppErrorBoundary><App /></EsnxAppErrorBoundary>);");
+            fs.writeFileSync(mainFile, main);
+          }
+
+          // Premium but lightweight interaction polish; respects reduced-motion
+          // settings and avoids heavy animation libraries or extra network calls.
+          const cssFile = 'src/index.css';
+          let css = fs.readFileSync(cssFile, 'utf8');
+          if (!css.includes('ESN-X v7 responsive interaction layer')) {
+            css += `
+
+/* ESN-X v7 responsive interaction layer */
+html { scroll-behavior: smooth; }
+body { min-height: 100vh; background-image: radial-gradient(ellipse at 12% 0%, rgba(16,185,129,.055), transparent 36%), radial-gradient(ellipse at 100% 20%, rgba(14,165,233,.045), transparent 32%); }
+button, a, [role="button"] { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:not(:disabled), a { transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease, border-color 150ms ease; }
+button:not(:disabled):active, [role="button"]:active { transform: translateY(1px) scale(.985); }
+:focus-visible { outline: 3px solid #10b981 !important; outline-offset: 3px; }
+main { scroll-margin-top: 76px; }
+.esnx-premium-panel { border: 1px solid rgba(148,163,184,.22); box-shadow: 0 12px 36px rgba(15,23,42,.055); }
+@media (max-width: 640px) {
+  button, [role="button"] { min-height: 38px; }
+  main { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  button:not(:disabled), a { transition: none !important; }
+}
+`;
+            fs.writeFileSync(cssFile, css);
+          }
+
           const viteFile = 'vite.config.ts';
           let vite = fs.readFileSync(viteFile, 'utf8');
           const configMarker = 'export default defineConfig(() => {';
