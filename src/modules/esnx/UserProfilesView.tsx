@@ -295,7 +295,8 @@ export const UserProfilesView: React.FC<UserProfilesViewProps> = ({
             });
             setNotice(res.ok ? t('toasts.profileSaved') : res.error || t('common.error'));
           }}
-          id="esnx-profile-details"\n          className="scroll-mt-24 space-y-3 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-6 dark:border-slate-800 dark:bg-slate-900"
+          id="esnx-profile-details"
+          className="scroll-mt-24 space-y-3 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-6 dark:border-slate-800 dark:bg-slate-900"
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -404,7 +405,8 @@ export const UserProfilesView: React.FC<UserProfilesViewProps> = ({
             });
             setNotice(res.ok ? t('common.success') : res.error || t('common.error'));
           }}
-          id="esnx-profile-education"\n          className="scroll-mt-24 space-y-3 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-6 dark:border-slate-800 dark:bg-slate-900"
+          id="esnx-profile-education"
+          className="scroll-mt-24 space-y-3 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-6 dark:border-slate-800 dark:bg-slate-900"
         >
           <div className="flex items-center gap-2">
             <Award className="h-4 w-4 text-emerald-600" />
