@@ -102,6 +102,8 @@ export const LaunchSplashOverlay: React.FC<Props> = ({
         </p>
       </div>
 
+      <div className="mt-3 rounded-full border border-amber-300/40 bg-amber-300/10 px-4 py-1.5 text-xs font-bold tracking-wide text-amber-200 shadow-lg">Set.By Teacher M.M</div>
+
       {/* Complete profile card — zero truncation so every character displays clearly */}
       <div
         className="esnx-splash-emblem mt-5 w-full max-w-md rounded-2xl border border-emerald-300/25 bg-white/10 px-4 py-3.5 text-left shadow-xl backdrop-blur-md sm:px-5"

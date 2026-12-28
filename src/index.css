@@ -286,3 +286,14 @@ button:not(:disabled):active { transform: translateY(1px) scale(.985); }
 @media (max-width: 640px) { body { min-width: 320px; } main { padding-bottom: max(1rem, env(safe-area-inset-bottom)); } .esnx-settings-panel { padding: 1rem; } }
 @media (min-width: 641px) and (max-width: 1024px) { aside { width: 18rem; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+/* ESN-X full-panel scroll containment */
+main { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto !important; overflow-y: auto !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+main > div, main section, main article, main .rounded-2xl { min-width: 0; max-width: 100%; box-sizing: border-box; }
+main p, main span, main label, main h1, main h2, main h3, main button { overflow-wrap: anywhere; }
+main .flex { min-width: 0; }
+main .flex-wrap { flex-wrap: wrap; }
+main [class*="truncate"], main [class*="text-ellipsis"] { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+main [class*="line-clamp"] { -webkit-line-clamp: unset !important; line-clamp: unset !important; }
+@media (max-width: 640px) { main { padding-inline: max(.75rem, env(safe-area-inset-left)); } main .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); } }
+.esnx-splash-author { display: inline-flex; align-items: center; justify-content: center; max-width: 100%; overflow-wrap: anywhere; }
