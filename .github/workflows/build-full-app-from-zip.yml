@@ -241,7 +241,7 @@ jobs:
           if (!routes.includes('const APP_BASE = import.meta.env.BASE_URL')) {
             const mapIndex = routes.indexOf(mapMarker);
             if (mapIndex < 0) throw new Error('Module route map index not found.');
-            const basePatch = `const APP_BASE = import.meta.env.BASE_URL.replace(/\\/$/, '');
+            const basePatch = `const APP_BASE = typeof import.meta.env !== 'undefined' ? import.meta.env.BASE_URL.replace(/\\/$/, '') : '';
           if (APP_BASE) {
             for (const key of Object.keys(MODULE_ROUTE_MAP) as ModuleKey[]) {
               MODULE_ROUTE_MAP[key] = APP_BASE + MODULE_ROUTE_MAP[key];
