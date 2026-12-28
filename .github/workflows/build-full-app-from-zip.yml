@@ -606,7 +606,7 @@ jobs:
         run: |
           npm install --legacy-peer-deps --no-audit --no-fund
           npx tsx scripts/generate-preview-workspace.ts
-          VITE_BASE_PATH=/ETHIOPIA-SMART-NATIONS-X/ npm run build -- --base=/ETHIOPIA-SMART-NATIONS-X/
+          VITE_BASE_PATH=/ETHIOPIA-SMART-NATIONS-X/ VITE_API_BASE_URL=https://esnx.onrender.com npm run build -- --base=/ETHIOPIA-SMART-NATIONS-X/
           cp dist/index.html dist/404.html
 
       - name: Publish built application to GitHub Pages branch
