@@ -402,7 +402,7 @@ jobs:
             const splashAnchor = '      {/* Complete profile card — zero truncation so every character displays clearly */}';
             if (!splash.includes('Set.By Teacher M.M')) {
               if (!splash.includes(splashAnchor)) throw new Error('Opening splash insertion point not found.');
-              splash = splash.replace(splashAnchor, '      <div className="mt-3 rounded-full border border-amber-300/40 bg-amber-300/10 px-4 py-1.5 text-xs font-bold tracking-wide text-amber-200 shadow-lg">Set.By Teacher M.M</div>\\n\\n' + splashAnchor);
+              splash = splash.replace(splashAnchor, '      <div className="mt-3 rounded-full border border-amber-300/40 bg-amber-300/10 px-4 py-1.5 text-xs font-bold tracking-wide text-amber-200 shadow-lg">Set.By Teacher M.M</div>\n\n' + splashAnchor);
             }
             fs.writeFileSync(splashFile, splash);
           } else {
