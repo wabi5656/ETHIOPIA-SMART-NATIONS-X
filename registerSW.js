@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/ETHIOPIA-SMART-NATIONS-X/sw.js', { scope: '/ETHIOPIA-SMART-NATIONS-X/' })})}
