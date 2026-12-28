@@ -619,15 +619,16 @@ export default function App() {
   const [offlineSimulated, setOfflineSimulated] = useState<boolean>(false);
 
   const navigateToModule = useCallback((mod: ModuleKey) => {
-    setActiveModule(mod);
-    setMobileMenuOpen(false);
-    if (typeof window !== 'undefined') {
-      const targetPath = getRouteForModule(mod);
-      if (window.location.pathname !== targetPath) {
-        window.history.pushState({ module: mod }, '', targetPath);
-      }
+  setActiveModule(mod);
+  setMobileMenuOpen(false);
+  if (typeof window !== 'undefined') {
+    const targetPath = getRouteForModule(mod);
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({ module: mod }, '', targetPath);
     }
-  }, []);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}, []);
 
   const returnToAnimatedLauncher = useCallback(() => {
     setDashboardMode('drawer');
@@ -688,6 +689,9 @@ export default function App() {
   const [bannerError, setBannerError] = useState<string>('');
   const [bannerSuccess, setBannerSuccess] = useState<string>('');
 
+  const [showQuickBar, setShowQuickBar] = useState<boolean>(() => { try { return localStorage.getItem('esnx_show_quickbar_v1') === 'true'; } catch { return false; } });
+  const [showStatusBanners, setShowStatusBanners] = useState<boolean>(() => { try { return localStorage.getItem('esnx_show_status_banners_v1') === 'true'; } catch { return false; } });
+
   // Security: Access & refresh tokens held strictly in React memory (never localStorage)
   const [authToken, setAuthToken] = useState<string | null>(null);
   const [refreshToken, setRefreshToken] = useState<string | null>(null);
@@ -728,6 +732,9 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode);
   }, [darkMode]);
+
+  useEffect(() => { try { localStorage.setItem('esnx_show_quickbar_v1', String(showQuickBar)); } catch { /* storage may be unavailable */ } }, [showQuickBar]);
+  useEffect(() => { try { localStorage.setItem('esnx_show_status_banners_v1', String(showStatusBanners)); } catch { /* storage may be unavailable */ } }, [showStatusBanners]);
 
   const customGoogleLanguages = useMemo(
     () =>
@@ -1948,7 +1955,7 @@ export default function App() {
                 <h1 className="truncate font-semibold text-slate-900 dark:text-slate-100">
                   {moduleLabels[activeModule]}
                 </h1>
-                <span className="hidden rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-500 xl:inline-block dark:bg-slate-800 dark:text-slate-400">
+                <span className="hidden">
                   {getRouteForModule(activeModule)}
                 </span>
               </div>
@@ -2051,8 +2058,8 @@ export default function App() {
             </div>
           </header>
 
-          <main className="mx-auto w-full min-w-0 max-w-[1320px] flex-1 overflow-x-hidden p-3 sm:p-6">
-            {bannerError && (
+          <main className="mx-auto w-full min-w-0 max-w-[1320px] flex-1 overflow-x-auto p-3 sm:p-6">
+            {showStatusBanners && bannerError && (
               <div className="mb-5 flex items-center justify-between gap-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
                 <span>{bannerError}</span>
                 <button type="button" onClick={() => setBannerError('')} className="text-xs font-medium underline">
@@ -2061,13 +2068,13 @@ export default function App() {
               </div>
             )}
 
-            {bannerSuccess && (
+            {showStatusBanners && bannerSuccess && (
               <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
                 {bannerSuccess}
               </div>
             )}
 
-            {workspace?.systemTestingState?.active && (
+            {showStatusBanners && workspace?.systemTestingState?.active && (
               <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
                 <span className="flex items-center gap-2">
                   <FlaskConical className="h-4 w-4 text-amber-700 dark:text-amber-400" />
@@ -3136,6 +3143,18 @@ export default function App() {
                   activeModule === 'data-management' ||
                   activeModule === 'admin-settings') && (
                   <SettingsOfflineView
+                    showQuickBar={showQuickBar}
+                    onToggleQuickBar={setShowQuickBar}
+                    showStatusBanners={showStatusBanners}
+                    onToggleStatusBanners={setShowStatusBanners}
+                    bannerError={bannerError}
+                    bannerSuccess={bannerSuccess}
+                    onClearBannerError={() => setBannerError('')}
+                    onClearBannerSuccess={() => setBannerSuccess('')}
+                    systemTestingActive={Boolean(workspace?.systemTestingState?.active)}
+                    onReturnHome={returnToAnimatedLauncher}
+                    onReplayAnimation={() => setShowLaunchSplash(true)}
+                    onOpenInstall={() => navigateToModule('install-hub')}
                     mode={
                       activeModule === 'backup-recovery'
                         ? 'backup'
@@ -4027,12 +4046,12 @@ export default function App() {
                 )}
               </>
             )}
-            {activeModule !== 'dashboard' && <div className="h-16 no-print" aria-hidden="true" />}
+            {activeModule !== 'dashboard' && showQuickBar && <div className="h-16 no-print" aria-hidden="true" />}
           </main>
         </div>
       </div>
 
-      {activeModule !== 'dashboard' && (
+      {activeModule !== 'dashboard' && showQuickBar && (
         <div className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 px-3 py-2 shadow-lg backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/95">
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-2">
             <button
@@ -4102,7 +4121,7 @@ export default function App() {
         }}
       />
 
-      {network.status === 'offline' && (
+      {showStatusBanners && network.status === 'offline' && (
         <div
           className={`fixed left-4 z-50 flex items-center gap-2 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white shadow-lg ${
             activeModule !== 'dashboard' ? 'bottom-16' : 'bottom-4'
