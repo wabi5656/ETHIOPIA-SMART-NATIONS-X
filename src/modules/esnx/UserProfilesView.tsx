@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Award, BookOpen, Crown, Edit3, GraduationCap, Lock, MapPin, ShieldCheck, Unlock, UserCheck, Users } from 'lucide-react';
+import { Award, Crown, Edit3, GraduationCap, Lock, MapPin, ShieldCheck, Unlock, UserCheck, Users } from 'lucide-react';
 import type {
   AuthState,
   PublicUserAccount,
