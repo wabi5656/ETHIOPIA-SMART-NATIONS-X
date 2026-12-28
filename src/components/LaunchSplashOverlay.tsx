@@ -66,7 +66,7 @@ export const LaunchSplashOverlay: React.FC<Props> = ({
       role="dialog"
       aria-label="ESN-X opening animation"
       onClick={onFinish}
-      className="fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center overflow-y-auto bg-gradient-to-br from-slate-950 via-emerald-950 to-slate-900 px-5 py-8 text-center text-white"
+      className="fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center overflow-y-auto esnx-gold-sweep bg-gradient-to-br from-[#050816] via-[#17130a] to-[#071b19] px-5 py-8 text-center text-white"
     >
       {/* Radiant animated emblem */}
       <div className="relative flex h-24 w-24 shrink-0 items-center justify-center sm:h-28 sm:w-28">
@@ -90,7 +90,7 @@ export const LaunchSplashOverlay: React.FC<Props> = ({
         className="esnx-splash-emblem mt-5 max-w-xl space-y-1.5"
         style={{ animationDelay: '100ms' }}
       >
-        <h1 className="whitespace-normal break-words text-xl font-extrabold tracking-tight text-white sm:text-3xl">
+        <h1 className="whitespace-normal break-words esnx-gold-title text-xl font-black tracking-wide text-white sm:text-3xl">
           ETHIOPIA SMART NATIONS X
         </h1>
         <p className="whitespace-normal break-words text-xs font-medium tracking-wide text-emerald-200/90 sm:text-sm">
@@ -106,7 +106,7 @@ export const LaunchSplashOverlay: React.FC<Props> = ({
 
       {/* Complete profile card — zero truncation so every character displays clearly */}
       <div
-        className="esnx-splash-emblem mt-5 w-full max-w-md rounded-2xl border border-emerald-300/25 bg-white/10 px-4 py-3.5 text-left shadow-xl backdrop-blur-md sm:px-5"
+        className="esnx-splash-emblem mt-5 w-full max-w-md rounded-2xl esnx-gold-frame border border-amber-300/30 bg-white/10 px-4 py-3.5 text-left shadow-xl backdrop-blur-md sm:px-5"
         style={{ animationDelay: '200ms' }}
       >
         <div className="flex items-start gap-3">
@@ -118,7 +118,7 @@ export const LaunchSplashOverlay: React.FC<Props> = ({
             )}
           </div>
           <div className="min-w-0 flex-1 space-y-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-200">
               {lang === 'om'
                 ? 'Profaayila Guutuu'
                 : lang === 'am'
@@ -128,7 +128,7 @@ export const LaunchSplashOverlay: React.FC<Props> = ({
             <p className="whitespace-normal break-words text-sm font-bold leading-snug text-white sm:text-base">
               {displayName}
             </p>
-            <p className="whitespace-normal break-words text-xs font-medium leading-snug text-emerald-100/90">
+            <p className="whitespace-normal break-words text-xs font-medium leading-snug text-amber-100/90">
               {roleLabel}
               {identityHandle ? ` · @${identityHandle}` : ''}
             </p>

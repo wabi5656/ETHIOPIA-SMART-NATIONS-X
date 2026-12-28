@@ -251,6 +251,36 @@ export const SmartAppDrawer: React.FC<Props> = ({
   const [lowData, setLowData] = useState<boolean>(() => isLowBandwidthModeEnabled());
   const [pendingSyncCount, setPendingSyncCount] = useState<number>(() => countPendingSyncItems());
   const [editPins, setEditPins] = useState(false);
+  const [wallpaper, setWallpaper] = useState<string>(() => {
+    try { return localStorage.getItem('esnx_launcher_wallpaper_v1') || 'aurora'; } catch { return 'aurora'; }
+  });
+  const [wallpaperPanel, setWallpaperPanel] = useState(false);
+  const wallpaperPresets = [
+    { id: 'aurora', label: 'Emerald Aurora', css: 'radial-gradient(ellipse at 15% 5%,rgba(16,185,129,.22),transparent 42%),linear-gradient(145deg,#f8fafc,#ecfdf5 55%,#e0f2fe)' },
+    { id: 'gold', label: 'Royal Gold', css: 'radial-gradient(ellipse at 85% 0%,rgba(245,190,70,.22),transparent 40%),linear-gradient(145deg,#111827,#1f2937 55%,#3b2f1b)' },
+    { id: 'ocean', label: 'Deep Ocean', css: 'radial-gradient(ellipse at 15% 10%,rgba(56,189,248,.24),transparent 42%),linear-gradient(145deg,#082f49,#0f172a 60%,#164e63)' },
+    { id: 'rose', label: 'Rose Glow', css: 'radial-gradient(ellipse at 80% 0%,rgba(244,114,182,.22),transparent 42%),linear-gradient(145deg,#fff1f2,#fdf2f8 55%,#f5f3ff)' },
+    { id: 'midnight', label: 'Midnight', css: 'linear-gradient(145deg,#020617,#111827 55%,#172554)' }
+  ];
+  const wallpaperStyle = wallpaper.indexOf('data:image/') === 0
+    ? { backgroundImage: 'linear-gradient(rgba(2,6,23,.30),rgba(2,6,23,.42)),url("' + wallpaper + '")', backgroundSize: 'cover', backgroundPosition: 'center' }
+    : { backgroundImage: (wallpaperPresets.find((p) => p.id === wallpaper) || wallpaperPresets[0]).css };
+  const chooseWallpaper = (value: string) => {
+    setWallpaper(value);
+    try { localStorage.setItem('esnx_launcher_wallpaper_v1', value); } catch { /* local storage unavailable */ }
+  };
+  const uploadWallpaper = (file?: File) => {
+    if (!file || !file.type.startsWith('image/')) return;
+    if (file.size > 1500000) { window.alert('Please choose an image smaller than 1.5 MB.'); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const value = String(reader.result || '');
+      try { localStorage.setItem('esnx_launcher_wallpaper_v1', value); setWallpaper(value); }
+      catch { window.alert('Image could not be saved on this device. Choose a smaller photo.'); }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const [activePage, setActivePage] = useState(0);
   const pagerRef = useRef<HTMLDivElement | null>(null);
 
@@ -431,7 +461,7 @@ export const SmartAppDrawer: React.FC<Props> = ({
         key={item.id}
         type="button"
         onClick={() => (editPins ? toggleFavorite(item.key) : handleOpenApp(item.key))}
-        className="esnx-icon-pop group relative flex min-w-0 flex-col items-center rounded-2xl p-2 text-center transition-transform duration-150 hover:bg-slate-100/80 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:hover:bg-slate-800/70"
+        className="esnx-icon-pop group relative flex min-w-0 flex-col items-center rounded-2xl p-2 text-center transition-transform duration-150 hover:bg-slate-100/80 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 dark:hover:bg-amber-300/10 esnx-gold-tile"
         style={{ animationDelay: `${delayMs}ms` }}
         title={item.label}
       >
@@ -463,10 +493,10 @@ export const SmartAppDrawer: React.FC<Props> = ({
   };
 
   return (
-    <div className="esnx-launcher-enter relative w-full max-w-full space-y-4 overflow-x-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-b from-slate-50 via-white to-emerald-50/30 p-4 shadow-sm sm:p-6 dark:border-slate-800 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950/20">
-      {/* Compact v4.0 Network, Low-Data & Sync Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-3 text-xs dark:border-slate-800">
-        <div className="flex flex-wrap items-center gap-2 text-slate-600 dark:text-slate-300">
+    <div className="esnx-launcher-enter relative w-full max-w-full space-y-4 overflow-x-auto rounded-3xl border border-amber-300/50 p-4 shadow-2xl sm:p-6" style={wallpaperStyle}>
+      {/* Compact v4.0 Network, Low-Data & Sync Bar */}\n      <div className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-[.22em] text-amber-200"><span className="h-2 w-2 rounded-full bg-amber-300 shadow-[0_0_12px_#fbbf24]" /> ESN-X PROFILE & LIVE STATUS</div>
+      <div className="relative flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300/60 bg-gradient-to-r from-slate-950 via-slate-900 to-[#35270b] px-4 py-3 text-xs text-amber-50 shadow-xl shadow-amber-900/10">
+        <div className="flex flex-wrap items-center gap-2 text-amber-100/90">
           {conn.online ? (
             <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-300">
               <Wifi className="h-3.5 w-3.5" />
@@ -514,6 +544,18 @@ export const SmartAppDrawer: React.FC<Props> = ({
         </div>
       </div>
 
+
+      <section className="rounded-2xl border border-amber-300/50 bg-slate-950/75 p-3 text-white shadow-xl backdrop-blur-xl">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div><p className="text-xs font-extrabold tracking-wide text-amber-200">PERSONALIZE YOUR ESN-X</p><p className="text-[11px] text-white/75">Choose a background or upload your own photo.</p></div>
+          <button type="button" onClick={() => setWallpaperPanel((v) => !v)} className="rounded-xl border border-amber-300/60 bg-amber-300/10 px-3 py-2 text-xs font-bold text-amber-100">{wallpaperPanel ? 'Close' : 'Change background'}</button>
+        </div>
+        {wallpaperPanel && <div className="mt-3 space-y-3">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">{wallpaperPresets.map((p) => <button key={p.id} type="button" onClick={() => chooseWallpaper(p.id)} className={wallpaper === p.id ? 'min-h-16 rounded-xl border-2 border-amber-300 p-2 text-left text-[11px] font-bold text-amber-100' : 'min-h-16 rounded-xl border-2 border-white/20 p-2 text-left text-[11px] font-bold text-white'} style={{ backgroundImage: p.css }}>{p.label}{wallpaper === p.id ? ' ✓' : ''}</button>)}</div>
+          <label className="flex cursor-pointer flex-wrap items-center justify-center gap-2 rounded-xl border border-dashed border-amber-200/60 bg-white/10 px-3 py-3 text-xs font-bold text-amber-100"><input type="file" accept="image/*" className="max-w-full text-[11px]" onChange={(e) => uploadWallpaper(e.target.files && e.target.files[0])} /> Upload your photo</label>
+          <button type="button" onClick={() => chooseWallpaper('aurora')} className="rounded-lg px-3 py-2 text-[11px] font-semibold text-white/75 underline">Reset background</button>
+        </div>}
+      </section>
       {/* Top Frosted Search Bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative min-w-0 flex-1">
@@ -600,7 +642,7 @@ export const SmartAppDrawer: React.FC<Props> = ({
 
       {/* Recently Used Row */}
       {recentItems.length > 0 && (
-        <div className="space-y-2 border-b border-slate-200/70 pb-3 dark:border-slate-800">
+        <div className="space-y-2 border-b border-amber-300/25 pb-3 dark:border-slate-800">
           <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
             <Clock className="h-3.5 w-3.5" />
             {lang === 'om' ? 'Dhihoo Kan Banaman' : lang === 'am' ? 'በቅርቡ የተከፈቱ' : 'Recently Used'}
