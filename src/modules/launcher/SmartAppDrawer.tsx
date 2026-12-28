@@ -103,7 +103,7 @@ interface Props {
 }
 
 const FAV_STORAGE_KEY = 'esnx_smart_drawer_favorites_v1';
-const MODE_STORAGE_KEY = 'esnx_smart_drawer_mode_v1';
+const MODE_STORAGE_KEY = 'esnx_smart_drawer_mode_v2';
 
 const DEFAULT_FAVORITES: ModuleKey[] = [
   'smart-mark-list',
@@ -229,7 +229,7 @@ export const SmartAppDrawer: React.FC<Props> = ({
   const [viewMode, setViewMode] = useState<'swipe' | 'az'>(() => {
     try {
       const saved = localStorage.getItem(MODE_STORAGE_KEY);
-      return saved === 'az' ? 'az' : 'swipe';
+      return saved === 'swipe' ? 'swipe' : 'az';
     } catch {
       return 'swipe';
     }
@@ -493,9 +493,9 @@ export const SmartAppDrawer: React.FC<Props> = ({
   };
 
   return (
-    <div className="esnx-launcher-enter relative w-full max-w-full space-y-4 overflow-x-auto rounded-3xl border border-amber-300/50 p-4 shadow-2xl sm:p-6" style={wallpaperStyle}>
+    <div className="esnx-launcher-enter relative min-h-[calc(100dvh-6rem)] max-h-[calc(100dvh-5rem)] w-full max-w-full space-y-4 overflow-auto overscroll-contain rounded-3xl border border-amber-300/60 p-4 shadow-2xl touch-pan-x touch-pan-y sm:p-6" style={wallpaperStyle}>
       {/* Compact v4.0 Network, Low-Data & Sync Bar */}\n      <div className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-[.22em] text-amber-200"><span className="h-2 w-2 rounded-full bg-amber-300 shadow-[0_0_12px_#fbbf24]" /> ESN-X PROFILE & LIVE STATUS</div>
-      <div className="relative flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300/60 bg-gradient-to-r from-slate-950 via-slate-900 to-[#35270b] px-4 py-3 text-xs text-amber-50 shadow-xl shadow-amber-900/10">
+      <div className="relative flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300/60 bg-gradient-to-r from-slate-950 via-slate-900 to-[#35270b] px-4 py-3 text-xs text-amber-50 shadow-xl shadow-amber-900/10 esnx-launcher-status-panel">
         <div className="flex flex-wrap items-center gap-2 text-amber-100/90">
           {conn.online ? (
             <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-300">

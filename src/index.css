@@ -297,3 +297,10 @@ main [class*="truncate"], main [class*="text-ellipsis"] { white-space: normal !i
 main [class*="line-clamp"] { -webkit-line-clamp: unset !important; line-clamp: unset !important; }
 @media (max-width: 640px) { main { padding-inline: max(.75rem, env(safe-area-inset-left)); } main .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); } }
 .esnx-splash-author { display: inline-flex; align-items: center; justify-content: center; max-width: 100%; overflow-wrap: anywhere; }
+
+/* ESN-X full-screen app drawer: vertical + horizontal touch scrolling */
+.esnx-launcher-enter { min-height: calc(100dvh - 6rem); max-height: calc(100dvh - 5rem); overflow: auto !important; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; scrollbar-gutter: stable; }
+.esnx-launcher-status-panel { display: none !important; }
+.esnx-launcher-enter .grid { min-width: 0; }
+.esnx-launcher-enter button { -webkit-tap-highlight-color: transparent; }
+@media (max-width: 640px) { .esnx-launcher-enter { min-height: calc(100dvh - 5rem); max-height: calc(100dvh - 4rem); border-radius: 1.25rem; padding: .75rem; } }
