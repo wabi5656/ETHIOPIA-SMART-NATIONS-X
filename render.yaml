@@ -3,6 +3,7 @@ services:
     name: esnx
     runtime: docker
     plan: free
+    autoDeploy: false
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
