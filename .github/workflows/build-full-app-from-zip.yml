@@ -547,6 +547,52 @@ jobs:
           vite = vite.replace("src: '/pwa-maskable-512x512.png',", "src: appBase + 'pwa-maskable-512x512.png',");
           vite = vite.replace("navigateFallback: '/index.html',", "navigateFallback: appBase + 'index.html',");
           fs.writeFileSync(viteFile, vite);
+
+          // Keep the cross-host API bridge in the ZIP-extracted source as well.
+          const mainFile = 'src/main.tsx';
+          let mainSource = fs.readFileSync(mainFile, 'utf8');
+          if (!mainSource.includes('VITE_API_BASE_URL')) {
+            const mountLine = "createRoot(document.getElementById('root')!).render(<App />);";
+            const apiBridge = `// GitHub Pages routes API requests to the Render backend; Render remains same-origin.
+            const apiBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\\\\/+$/, '');
+            if (apiBase) {
+              const nativeFetch = window.fetch.bind(window);
+              window.fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+                if (typeof input === 'string' && input.startsWith('/api/')) return nativeFetch(\`\${apiBase}\${input}\`, init);
+                if (input instanceof URL && input.pathname.startsWith('/api/')) {
+                  const target = new URL(input.href); const backend = new URL(apiBase);
+                  target.protocol = backend.protocol; target.host = backend.host; return nativeFetch(target, init);
+                }
+                if (input instanceof Request) {
+                  const target = new URL(input.url);
+                  if (target.pathname.startsWith('/api/')) {
+                    const backend = new URL(apiBase); target.protocol = backend.protocol; target.host = backend.host;
+                    return nativeFetch(new Request(target.href, input), init);
+                  }
+                }
+                return nativeFetch(input, init);
+              };
+            }
+            `;
+            if (!mainSource.includes(mountLine)) throw new Error('Frontend mount line not found for API bridge.');
+            mainSource = mainSource.replace(mountLine, apiBridge + '\\n' + mountLine);
+            fs.writeFileSync(mainFile, mainSource);
+          }
+
+          const serverFile = 'server.ts';
+          let serverSource = fs.readFileSync(serverFile, 'utf8');
+          if (!serverSource.includes('Access-Control-Allow-Methods')) {
+            serverSource = serverSource.replace(
+              'if (parsed.host === host) {',
+              "if (parsed.host === host || (process.env.CORS_ORIGIN || '').split(',').map((value) => value.trim()).includes(parsed.origin)) {"
+            );
+            serverSource = serverSource.replace(
+              "res.setHeader('Vary', 'Origin');",
+              "res.setHeader('Vary', 'Origin');\\n          res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');\\n          res.setHeader('Access-Control-Allow-Headers', req.headers['access-control-request-headers'] || 'Authorization,Content-Type');\\n          if (req.method === 'OPTIONS') { res.status(204).end(); return; }"
+            );
+            fs.writeFileSync(serverFile, serverSource);
+          }
+
           const dbFile = 'server/src/db.ts';
           let db = fs.readFileSync(dbFile, 'utf8');
           const dbMarker = "export function pushServerErrorLog(level: 'error' | 'warn', reqPath: string, code: string, message: string): void {";
