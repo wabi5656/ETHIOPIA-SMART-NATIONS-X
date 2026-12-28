@@ -218,7 +218,7 @@ export const UserProfilesView: React.FC<UserProfilesViewProps> = ({
         ) : null}
       </div>
 
-      <section aria-label="Profile sections" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <section aria-label="Profile sections" className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-5">
         {[
           { id: 'esnx-profile-details', label: 'Profile Koo · My Profile', hint: 'Odeeffannoo dhuunfaa', Icon: UserCheck, tone: 'from-emerald-500 to-teal-700' },
           { id: 'esnx-profile-location', label: 'Teessuma · Location', hint: 'Naannoo fi dhaabbata', Icon: MapPin, tone: 'from-blue-500 to-indigo-700' },
@@ -226,12 +226,12 @@ export const UserProfilesView: React.FC<UserProfilesViewProps> = ({
           { id: 'esnx-profile-privacy', label: 'Iccitii · Privacy', hint: 'Hayyama fi nageenya', Icon: ShieldCheck, tone: 'from-amber-500 to-orange-700' },
           { id: 'esnx-profile-directory', label: 'Profilewwan · Directory', hint: 'Tarree account', Icon: Users, tone: 'from-cyan-500 to-sky-700' },
         ].map(({ id, label, hint, Icon, tone }) => (
-          <a key={id} href={`#${id}`} className="group flex min-h-[124px] flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-3 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 dark:border-slate-700 dark:bg-slate-900">
-            <span className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${tone} text-white shadow-lg ring-1 ring-white/30`}>
-              <Icon className="h-7 w-7" aria-hidden="true" />
+          <a key={id} href={`#${id}`} className="group flex min-h-[96px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white p-2 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 dark:border-slate-700 dark:bg-slate-900">
+            <span className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${tone} text-white shadow-lg ring-1 ring-white/30 sm:h-12 sm:w-12`}>
+              <Icon className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
             </span>
-            <span className="w-full break-words text-xs font-extrabold leading-tight text-slate-950 dark:text-white">{label}</span>
-            <span className="w-full break-words text-[11px] font-medium text-slate-600 dark:text-slate-300">{hint}</span>
+            <span className="w-full break-words text-[10px] font-extrabold leading-tight text-slate-950 dark:text-white sm:text-xs">{label}</span>
+            <span className="w-full break-words text-[9px] font-medium leading-tight text-slate-600 dark:text-slate-300 sm:text-[11px]">{hint}</span>
           </a>
         ))}
       </section>
