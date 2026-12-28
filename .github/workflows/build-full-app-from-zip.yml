@@ -299,51 +299,6 @@ jobs:
             fs.writeFileSync(appFile, app);
           }
 
-          // Catch unexpected React rendering errors so users never get a blank
-          // white screen with no recovery action.
-          const mainFile = 'src/main.tsx';
-          let main = fs.readFileSync(mainFile, 'utf8');
-          if (!main.includes('class EsnxAppErrorBoundary')) {
-            const importMatch = main.match(/^import\s+\{?\s*createRoot\s*\}?\s+from\s+['"]react-dom\/client['"];?$/m);
-            if (!importMatch) throw new Error('React DOM createRoot import not found.');
-            if (!main.includes('Component, type ErrorInfo, type ReactNode')) {
-              main = main.replace(importMatch[0], importMatch[0] + "\nimport { Component, type ErrorInfo, type ReactNode } from 'react';");
-            }
-            const boundary = `
-class EsnxAppErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
-  state = { hasError: false };
-
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-
-  componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('ESN-X rendering error:', error, info.componentStack);
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return (
-        <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, background: 'linear-gradient(135deg,#071b2c,#102f46 55%,#064e3b)', color: '#fff', fontFamily: 'system-ui,sans-serif' }}>
-          <section style={{ width: 'min(100%,520px)', padding: 28, borderRadius: 24, border: '1px solid rgba(255,255,255,.2)', background: 'rgba(255,255,255,.09)', boxShadow: '0 24px 80px rgba(0,0,0,.28)', textAlign: 'center' }}>
-            <div style={{ fontSize: 13, letterSpacing: 3, color: '#a7f3d0', fontWeight: 800 }}>ETHIOPIA SMART NATIONS X</div>
-            <h1 style={{ fontSize: 26, margin: '14px 0 8px' }}>App restart needed</h1>
-            <p style={{ color: '#dbeafe', lineHeight: 1.6 }}>A screen could not be opened. Reload the app to continue. Your existing database has not been changed by this recovery screen.</p>
-            <button onClick={() => window.location.reload()} style={{ marginTop: 18, padding: '12px 20px', borderRadius: 12, background: '#10b981', color: '#052e24', fontWeight: 800, cursor: 'pointer' }}>Reload ESN-X</button>
-          </section>
-        </div>
-      );
-    }
-    return this.props.children;
-  }
-}
-`;
-            const renderLine = 'createRoot(document.getElementById(\'root\')!).render(<App />);';
-            if (!main.includes(renderLine)) throw new Error('React root render line not found.');
-            main = main.replace(renderLine, boundary + "\ncreateRoot(document.getElementById('root')!).render(<EsnxAppErrorBoundary><App /></EsnxAppErrorBoundary>);");
-            fs.writeFileSync(mainFile, main);
-          }
-
           // Premium but lightweight interaction polish; respects reduced-motion
           // settings and avoids heavy animation libraries or extra network calls.
           const cssFile = 'src/index.css';
