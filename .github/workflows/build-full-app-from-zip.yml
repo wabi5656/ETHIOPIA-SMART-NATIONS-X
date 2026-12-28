@@ -630,10 +630,10 @@ jobs:
               name: esnx
               runtime: docker
               plan: free
-              autoDeploy: false
+              autoDeploy: true
               dockerfilePath: ./Dockerfile
               dockerContext: .
-              healthCheckPath: /api/health
+              healthCheckPath: /
               envVars:
                 - key: NODE_ENV
                   value: production
