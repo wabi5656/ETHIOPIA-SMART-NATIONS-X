@@ -157,6 +157,38 @@ jobs:
           TS
           fi
 
+          # Export a safe preview workspace from the server's public seed.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('server/src/db.ts')
+          source = p.read_text()
+          marker = "export function pushServerErrorLog(level: 'error' | 'warn', reqPath: string, code: string, message: string): void {"
+          addition = """export function buildPublicPreviewWorkspace(): WorkspaceData {
+            const workspace = toPublicWorkspace(createInitialSeed());
+            return {
+              ...workspace,
+              // Do not publish demo personal records as if they belonged to real users.
+              userProfiles: [], skillsPassports: [], employmentApplications: [],
+              students: [], teachers: [], nationalIdentities: [], transfers: [],
+              certificates: [], scholarshipApplications: [], aiLogs: [], syncLogs: [],
+              userAccounts: [], registrationPayments: [], biometricDevices: [],
+              biometricConsents: [], studentBiometrics: [], marks: [], behaviourNotes: [],
+              invoices: [], financeTransactions: [], attendance: [], notifications: [],
+              auditLogs: [], idCards: [], studentBleTokens: [],
+              studentProtection: {
+                deletionRequests: [], auditEntries: [], encryptedBackups: [],
+                autoBackupEnabled: true,
+              },
+            };
+          }
+
+          """
+          if 'export function buildPublicPreviewWorkspace' not in source:
+              if marker not in source:
+                  raise SystemExit('Could not find preview workspace insertion point.')
+              source = source.replace(marker, addition + marker)
+              p.write_text(source)
+          PY
           # Build a safe, data-free preview workspace so GitHub Pages can render
           # every module shell even when no API server is attached.
           mkdir -p scripts
@@ -164,20 +196,15 @@ jobs:
           import { writeFileSync } from 'node:fs';
           import { buildPublicPreviewWorkspace } from '../server/src/db.ts';
           const workspace = buildPublicPreviewWorkspace();
-          const output = "import type { WorkspaceData } from '../types/uems.ts';\\nexport const PREVIEW_WORKSPACE = " +
-            JSON.stringify(workspace) + " as WorkspaceData;\\n";
+          const output = `import type { WorkspaceData } from '../types/uems.ts';
+          export const PREVIEW_WORKSPACE = ${JSON.stringify(workspace)} as WorkspaceData;
+          `;
           writeFileSync('src/data/previewWorkspace.ts', output, 'utf8');
           console.log('Generated safe offline preview workspace.');
           TS
           npx tsx scripts/generate-preview-workspace.ts
 
 
-          const dbFile = 'server/src/db.ts';
-          let dbSource = fs.readFileSync(dbFile, 'utf8');
-          if (!dbSource.includes('export function buildPublicPreviewWorkspace')) {
-            dbSource = dbSource.replace("export function pushServerErrorLog(level: 'error' | 'warn', reqPath: string, code: string, message: string): void {", "\nexport function buildPublicPreviewWorkspace(): WorkspaceData {\n  const workspace = toPublicWorkspace(createInitialSeed());\n  return {\n    ...workspace,\n    // Never ship seeded/demo personal records as if they belonged to a real user.\n    userProfiles: [],\n    skillsPassports: [],\n    employmentApplications: [],\n    students: [],\n    teachers: [],\n    nationalIdentities: [],\n    transfers: [],\n    certificates: [],\n    scholarshipApplications: [],\n    aiLogs: [],\n    syncLogs: [],\n    userAccounts: [],\n    registrationPayments: [],\n    biometricDevices: [],\n    biometricConsents: [],\n    studentBiometrics: [],\n    marks: [],\n    behaviourNotes: [],\n    invoices: [],\n    financeTransactions: [],\n    attendance: [],\n    notifications: [],\n    auditLogs: [],\n    idCards: [],\n    studentBleTokens: [],\n    studentProtection: {\n      deletionRequests: [],\n      auditEntries: [],\n      encryptedBackups: [],\n      autoBackupEnabled: true,\n    },\n  };\n}\n\nexport function pushServerErrorLog(level: 'error' | 'warn', reqPath: string, code: string, message: string): void {");
-            fs.writeFileSync(dbFile, dbSource);
-          }
           echo "ZIP source extracted and missing catalog indexes supplied."
 
       - name: Configure GitHub Pages project path
