@@ -4,6 +4,9 @@ WORKDIR /app
 COPY package*.json ./
 RUN if [ -f package-lock.json ]; then npm ci --legacy-peer-deps; else npm install --legacy-peer-deps; fi
 COPY . .
+# The repository root is also used to publish the GitHub Pages build. Normalize
+# that generated HTML back to the Vite source entry before building the Render app.
+RUN node --input-type=module -e 'import {readFileSync,writeFileSync} from "node:fs"; let h=readFileSync("index.html","utf8"); h=h.replaceAll("/ETHIOPIA-SMART-NATIONS-X/","/"); h=h.replace(/<script\\b(?=[^>]*\\btype=["\\x27]module["\\x27])[^>]*>[\\s\\S]*?<\\/script>/i, "<script type=\\"module\\" src=\\"/src/main.tsx\\"></script>"); h=h.replace(/<link\\b(?=[^>]*\\brel=["\\x27]stylesheet["\\x27])[^>]*>/gi, ""); h=h.replace(/<link\\b(?=[^>]*\\brel=["\\x27]manifest["\\x27])[^>]*>/gi, ""); h=h.replace(/<script\\b(?=[^>]*\\bid=["\\x27]vite-plugin-pwa:register-sw["\\x27])[^>]*>[\\s\\S]*?<\\/script>/i, ""); writeFileSync("index.html",h);'
 RUN npm run build
 
 FROM node:22-alpine AS runner
