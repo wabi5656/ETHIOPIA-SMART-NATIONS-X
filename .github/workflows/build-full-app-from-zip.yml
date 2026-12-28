@@ -321,6 +321,103 @@ jobs:
             fs.writeFileSync(cssFile, css);
           }
 
+          // ESN-X responsive display preferences: put optional notices and shortcuts in Settings.
+          const stateAnchor = "  const [bannerSuccess, setBannerSuccess] = useState<string>('');";
+          if (!app.includes("const [showQuickBar, setShowQuickBar]")) {
+            if (!app.includes(stateAnchor)) throw new Error('App display state insertion point not found.');
+            app = app.replace(stateAnchor, stateAnchor + "\n\n  const [showQuickBar, setShowQuickBar] = useState<boolean>(() => { try { return localStorage.getItem('esnx_show_quickbar_v1') === 'true'; } catch { return false; } });\n  const [showStatusBanners, setShowStatusBanners] = useState<boolean>(() => { try { return localStorage.getItem('esnx_show_status_banners_v1') === 'true'; } catch { return false; } });");
+          }
+          const darkEffectAnchor = "  useEffect(() => {\n    document.documentElement.classList.toggle('dark', darkMode);\n  }, [darkMode]);";
+          if (!app.includes("esnx_show_status_banners_v1', String(showStatusBanners)")) {
+            if (!app.includes(darkEffectAnchor)) throw new Error('App preference effect insertion point not found.');
+            app = app.replace(darkEffectAnchor, darkEffectAnchor + "\n\n  useEffect(() => { try { localStorage.setItem('esnx_show_quickbar_v1', String(showQuickBar)); } catch { /* storage may be unavailable */ } }, [showQuickBar]);\n  useEffect(() => { try { localStorage.setItem('esnx_show_status_banners_v1', String(showStatusBanners)); } catch { /* storage may be unavailable */ } }, [showStatusBanners]);");
+          }
+          app = app.replace("{bannerError && (", "{showStatusBanners && bannerError && (");
+          app = app.replace("{bannerSuccess && (", "{showStatusBanners && bannerSuccess && (");
+          app = app.replace("{workspace?.systemTestingState?.active && (", "{showStatusBanners && workspace?.systemTestingState?.active && (");
+          app = app.replace("{network.status === 'offline' && (", "{showStatusBanners && network.status === 'offline' && (");
+          app = app.replace('max-w-[1320px] flex-1 overflow-x-hidden p-3 sm:p-6', 'max-w-[1320px] flex-1 overflow-x-auto p-3 sm:p-6');
+          const quickBarAnchor = "      {activeModule !== 'dashboard' && (\n        <div className=\"no-print fixed inset-x-0 bottom-0 z-40";
+          if (app.includes(quickBarAnchor)) {
+            app = app.replace(quickBarAnchor, "      {activeModule !== 'dashboard' && showQuickBar && (\n        <div className=\"no-print fixed inset-x-0 bottom-0 z-40");
+          } else if (!app.includes("activeModule !== 'dashboard' && showQuickBar && (")) {
+            throw new Error('Bottom quick action bar insertion point not found.');
+          }
+          const settingsAnchor = "                  <SettingsOfflineView\n                    mode={";
+          if (!app.includes("showQuickBar={showQuickBar}")) {
+            if (!app.includes(settingsAnchor)) throw new Error('Settings component call insertion point not found.');
+            app = app.replace(settingsAnchor, "                  <SettingsOfflineView\n                    showQuickBar={showQuickBar}\n                    onToggleQuickBar={setShowQuickBar}\n                    showStatusBanners={showStatusBanners}\n                    onToggleStatusBanners={setShowStatusBanners}\n                    bannerError={bannerError}\n                    bannerSuccess={bannerSuccess}\n                    onClearBannerError={() => setBannerError('')}\n                    onClearBannerSuccess={() => setBannerSuccess('')}\n                    systemTestingActive={Boolean(workspace?.systemTestingState?.active)}\n                    onReturnHome={returnToAnimatedLauncher}\n                    onReplayAnimation={() => setShowLaunchSplash(true)}\n                    onOpenInstall={() => navigateToModule('install-hub')}\n                    mode={");
+          }
+          fs.writeFileSync(appFile, app);
+
+          const settingsFile = 'src/modules/settings/SettingsOfflineView.tsx';
+          let settings = fs.readFileSync(settingsFile, 'utf8');
+          const settingsPropsAnchor = "  mode?: 'offline' | 'config' | 'backup' | 'data';";
+          if (!settings.includes('showQuickBar: boolean;')) {
+            if (!settings.includes(settingsPropsAnchor)) throw new Error('Settings props insertion point not found.');
+            settings = settings.replace(settingsPropsAnchor, settingsPropsAnchor + "\n  showQuickBar: boolean;\n  onToggleQuickBar: (next: boolean) => void;\n  showStatusBanners: boolean;\n  onToggleStatusBanners: (next: boolean) => void;\n  bannerError?: string;\n  bannerSuccess?: string;\n  onClearBannerError: () => void;\n  onClearBannerSuccess: () => void;\n  systemTestingActive?: boolean;\n  onReturnHome: () => void;\n  onReplayAnimation: () => void;\n  onOpenInstall: () => void;");
+          }
+          const destructureAnchor = "  mode = 'offline',\n  auth,";
+          if (!settings.includes('  showQuickBar,\n  onToggleQuickBar,')) {
+            if (!settings.includes(destructureAnchor)) throw new Error('Settings destructuring insertion point not found.');
+            settings = settings.replace(destructureAnchor, "  mode = 'offline',\n  showQuickBar,\n  onToggleQuickBar,\n  showStatusBanners,\n  onToggleStatusBanners,\n  bannerError,\n  bannerSuccess,\n  onClearBannerError,\n  onClearBannerSuccess,\n  systemTestingActive,\n  onReturnHome,\n  onReplayAnimation,\n  onOpenInstall,\n  auth,");
+          }
+          const panelAnchor = "      {/* Application Access Link Configuration Panel */}";
+          const displayPanel = [
+            '      {mode === "offline" && (',
+            '        <section className="esnx-settings-panel rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">',
+            '          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">',
+            '            <div><h3 className="text-base font-bold text-slate-900 dark:text-white">Display, scrolling & animation</h3><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Control extra status messages and quick actions. Your choices stay on this device.</p></div>',
+            '            <span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">Responsive mode</span>',
+            '          </div>',
+            '          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">',
+            '            <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-700"><input type="checkbox" checked={showQuickBar} onChange={(e) => onToggleQuickBar(e.target.checked)} className="h-4 w-4 accent-emerald-600" /><span><strong className="block text-slate-800 dark:text-slate-100">Show bottom quick-action bar</strong><small className="text-slate-500 dark:text-slate-400">Home, animation and install shortcuts</small></span></label>',
+            '            <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-700"><input type="checkbox" checked={showStatusBanners} onChange={(e) => onToggleStatusBanners(e.target.checked)} className="h-4 w-4 accent-emerald-600" /><span><strong className="block text-slate-800 dark:text-slate-100">Show top and bottom status messages</strong><small className="text-slate-500 dark:text-slate-400">Network, alerts and system-test notices</small></span></label>',
+            '          </div>',
+            '          {(bannerError || bannerSuccess || systemTestingActive) && <div className="mt-4 space-y-2 rounded-xl bg-slate-50 p-3 dark:bg-slate-950/70"><p className="text-xs font-bold uppercase tracking-wide text-slate-500">Hidden workspace notices</p>',
+            '            {bannerError && <div role="alert" className="flex items-start justify-between gap-3 text-sm text-rose-700 dark:text-rose-300"><span>{bannerError}</span><button type="button" onClick={onClearBannerError} className="shrink-0 text-xs underline">Dismiss</button></div>}',
+            '            {bannerSuccess && <div role="status" className="flex items-start justify-between gap-3 text-sm text-emerald-700 dark:text-emerald-300"><span>{bannerSuccess}</span><button type="button" onClick={onClearBannerSuccess} className="shrink-0 text-xs underline">Dismiss</button></div>}',
+            '            {systemTestingActive && <p className="text-sm text-amber-700 dark:text-amber-300">System testing mode is active.</p>}',
+            '          </div>}',
+            '          <div className="mt-4 flex flex-wrap gap-2">',
+            '            <button type="button" onClick={onReturnHome} className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700">Home</button>',
+            '            <button type="button" onClick={onReplayAnimation} className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Replay opening animation</button>',
+            '            <button type="button" onClick={onOpenInstall} className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-200">Install app</button>',
+            '          </div>',
+            '        </section>',
+            '      )}'
+          ].join('\n');
+          if (!settings.includes('Display, scrolling & animation')) {
+            if (!settings.includes(panelAnchor)) throw new Error('Settings display panel insertion point not found.');
+            settings = settings.replace(panelAnchor, displayPanel + '\n\n      ' + panelAnchor);
+          }
+          fs.writeFileSync(settingsFile, settings);
+
+          css = css.replace('overflow-x: hidden;', 'overflow-x: auto;');
+          if (!css.includes('ESN-X universal responsive layer')) {
+            css += [
+              '',
+              '/* ESN-X universal responsive layer */',
+              'html { scroll-behavior: smooth; overscroll-behavior-y: contain; }',
+              'html, body, #root { min-height: 100%; }',
+              'body { min-width: 320px; min-height: 100vh; min-height: 100dvh; overflow-x: auto; -webkit-overflow-scrolling: touch; }',
+              '#root { min-height: 100vh; min-height: 100dvh; }',
+              'main { overflow-x: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-padding-top: 5rem; }',
+              'main > * { min-width: 0; }',
+              'button, a, input, select, textarea { touch-action: manipulation; }',
+              'button:not(:disabled), a { transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease; }',
+              'button:not(:disabled):active { transform: translateY(1px) scale(.985); }',
+              ':focus-visible { outline: 3px solid #10b981 !important; outline-offset: 3px; }',
+              '.esnx-settings-panel { box-shadow: 0 14px 38px rgba(15,23,42,.07); }',
+              '::-webkit-scrollbar { width: 8px; height: 8px; }',
+              '::-webkit-scrollbar-thumb { background: rgba(100,116,139,.38); border-radius: 999px; }',
+              '@media (max-width: 640px) { body { min-width: 320px; } main { padding-bottom: max(1rem, env(safe-area-inset-bottom)); } .esnx-settings-panel { padding: 1rem; } }',
+              '@media (min-width: 641px) and (max-width: 1024px) { aside { width: 18rem; } }',
+              '@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }'
+            ].join('\n') + '\n';
+          }
+          fs.writeFileSync(cssFile, css);
+
           const viteFile = 'vite.config.ts';
           let vite = fs.readFileSync(viteFile, 'utf8');
           const configMarker = 'export default defineConfig(() => {';
