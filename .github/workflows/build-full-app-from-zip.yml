@@ -457,15 +457,15 @@ jobs:
             premiumCss += "\n.esnx-gold-tile { border: 1px solid rgba(218,165,32,.42); box-shadow: 0 5px 18px rgba(120,83,15,.12), inset 0 0 0 1px rgba(255,245,190,.12); }\n.esnx-gold-tile:focus-visible { outline: 2px solid #facc15; outline-offset: 3px; }\n";
             fs.writeFileSync(cssFile, premiumCss);
           }
-          const splashFile = 'src/components/LaunchSplashOverlay.tsx';
-          if (fs.existsSync(splashFile)) {
-            let splash = fs.readFileSync(splashFile, 'utf8');
+          const premiumSplashFile = 'src/components/LaunchSplashOverlay.tsx';
+          if (fs.existsSync(premiumSplashFile)) {
+            let splash = fs.readFileSync(premiumSplashFile, 'utf8');
             splash = splash.replace('bg-gradient-to-br from-slate-950 via-emerald-950 to-slate-900', 'esnx-gold-sweep bg-gradient-to-br from-[#050816] via-[#17130a] to-[#071b19]');
             splash = splash.replace('text-xl font-extrabold tracking-tight text-white sm:text-3xl', 'esnx-gold-title text-xl font-black tracking-wide text-white sm:text-3xl');
             splash = splash.replace('border border-emerald-300/25 bg-white/10', 'esnx-gold-frame border border-amber-300/30 bg-white/10');
             splash = splash.replace('text-emerald-300', 'text-amber-200');
             splash = splash.replace('text-emerald-100/90', 'text-amber-100/90');
-            fs.writeFileSync(splashFile, splash);
+            fs.writeFileSync(premiumSplashFile, splash);
           }
 
           css = css.replace('overflow-x: hidden;', 'overflow-x: auto;');
