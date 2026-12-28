@@ -237,20 +237,21 @@ jobs:
           import fs from 'node:fs';
           const routeFile = 'src/utils/routeMap.ts';
           let routes = fs.readFileSync(routeFile, 'utf8');
-          const routeFnStart = routes.indexOf('export function getRouteForModule(');
-          const routeFnEnd = routes.indexOf('\\n}', routeFnStart) + 2;
-          if (routeFnStart < 0 || routeFnEnd < 2) throw new Error('Route function not found.');
-          routes = routes.slice(0, routeFnStart) +
-            "const APP_BASE = import.meta.env.BASE_URL.replace(/\\/$/, '');\\n\\nexport function getRouteForModule(moduleKey: ModuleKey): string {\\n  return `${APP_BASE}${MODULE_ROUTE_MAP[moduleKey] || '/system/dashboard'}`;\\n}" +
-            routes.slice(routeFnEnd);
-          const normalizedStart = routes.indexOf('  const normalized = pathname.replace');
-          const normalizedEnd = routes.indexOf('\\n', normalizedStart);
-          if (normalizedStart < 0 || normalizedEnd < 0) throw new Error('Route resolver normalization not found.');
-          routes = routes.slice(0, normalizedStart) +
-            "  const appPath = APP_BASE && pathname.startsWith(APP_BASE) ? pathname.slice(APP_BASE.length) || '/' : pathname;\\n  const normalized = appPath.replace(/\\/+$/, '').toLowerCase() || '/';" +
-            routes.slice(normalizedEnd);
+          const mapMarker = 'const PATH_TO_MODULE';
+          if (!routes.includes('const APP_BASE = import.meta.env.BASE_URL')) {
+            const mapIndex = routes.indexOf(mapMarker);
+            if (mapIndex < 0) throw new Error('Module route map index not found.');
+            const basePatch = `const APP_BASE = import.meta.env.BASE_URL.replace(/\\/$/, '');
+          if (APP_BASE) {
+            for (const key of Object.keys(MODULE_ROUTE_MAP) as ModuleKey[]) {
+              MODULE_ROUTE_MAP[key] = \`${APP_BASE}${MODULE_ROUTE_MAP[key]}\`;
+            }
+          }
+
+          `;
+            routes = routes.slice(0, mapIndex) + basePatch + routes.slice(mapIndex);
+          }
           fs.writeFileSync(routeFile, routes);
-          if (!routes.includes('const APP_BASE = import.meta.env.BASE_URL')) throw new Error('Dynamic route base patch failed.');
           // Make the static GitHub Pages build open immediately without requiring
           // an unavailable /api/workspace endpoint. Live API data still replaces
           // this preview workspace whenever a backend is configured.
