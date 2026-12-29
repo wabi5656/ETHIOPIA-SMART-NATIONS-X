@@ -482,6 +482,8 @@ export const GitHubCenterView: React.FC<GitHubCenterViewProps> = ({
             { label: 'Actions (CI/APK)', href: `${cleanRepoUrl}/actions`, icon: RefreshCw },
             { label: 'Releases', href: `${cleanRepoUrl}/releases`, icon: FileArchive },
             { label: 'Secrets', href: `${cleanRepoUrl}/settings/secrets/actions`, icon: KeyRound },
+            { label: 'Mobile Developer Studio', href: 'https://github.com/codespaces/new?repo=wabi5656/ETHIOPIA-SMART-NATIONS-X', icon: Terminal },
+            { label: 'Quick Code Editor', href: 'https://github.dev/wabi5656/ETHIOPIA-SMART-NATIONS-X', icon: Code2 },
             { label: 'New Repo', href: 'https://github.com/new', icon: GitBranch },
           ].map((link) => {
             const Icon = link.icon;
@@ -498,6 +500,26 @@ export const GitHubCenterView: React.FC<GitHubCenterViewProps> = ({
               </a>
             );
           })}
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900 dark:bg-emerald-950/20">
+        <div className="flex items-start gap-3">
+          <Terminal className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400" />
+          <div className="min-w-0">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Develop ESN-X from your phone</h3>
+            <p className="mt-1 text-xs leading-5 text-slate-700 dark:text-slate-300">
+              Open Mobile Developer Studio to edit the real GitHub project in a cloud computer, or Quick Code Editor for lightweight file edits. Sign in to the GitHub account that owns this repository. Save and commit your changes to the main branch (or open a pull request); GitHub Actions will validate and publish supported builds. Codespaces availability and billing depend on your GitHub account.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <a href="https://github.com/codespaces/new?repo=wabi5656/ETHIOPIA-SMART-NATIONS-X" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-800">
+                <Terminal className="h-4 w-4" /> Open Mobile Developer Studio
+              </a>
+              <a href="https://github.dev/wabi5656/ETHIOPIA-SMART-NATIONS-X" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+                <Code2 className="h-4 w-4" /> Quick Code Editor
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
