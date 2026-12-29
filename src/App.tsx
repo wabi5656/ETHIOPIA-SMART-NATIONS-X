@@ -1365,6 +1365,28 @@ export default function App() {
     : 0;
 
   const searchLower = sidebarSearch.trim().toLowerCase();
+  const searchTerms = useMemo(
+    () =>
+      searchLower
+        .normalize('NFKD')
+        .replace(/[\\u0300-\\u036f]/g, '')
+        .split(/[^\\p{L}\\p{N}]+/u)
+        .filter(Boolean),
+    [searchLower],
+  );
+  const searchMatches = useCallback(
+    (...values: string[]) => {
+      if (searchTerms.length === 0) return true;
+      const searchableText = values
+        .filter(Boolean)
+        .join(' ')
+        .normalize('NFKD')
+        .replace(/[\\u0300-\\u036f]/g, '')
+        .toLocaleLowerCase();
+      return searchTerms.every((term) => searchableText.includes(term));
+    },
+    [searchTerms],
+  );
 
   const isModuleVisible = useCallback(
     (key: ModuleKey) => {
@@ -1390,28 +1412,64 @@ export default function App() {
 
   const filteredAzSectors = useMemo(() => {
     const items = AZ_SECTOR_NAV.filter((item) =>
-      isModuleVisible(item.key) && (!searchLower ? true : moduleLabels[item.key].toLowerCase().includes(searchLower)),
+      isModuleVisible(item.key) &&
+      searchMatches(
+        moduleLabels[item.key],
+        item.key.replace(/-/g, ' '),
+        t(`nav.${item.key}`, { lng: 'en' }),
+        t(`nav.${item.key}`, { lng: 'om' }),
+        t(`nav.${item.key}`, { lng: 'am' }),
+      ),
     );
     return [...items].sort((a, b) => {
       const cmp = moduleLabels[a.key].localeCompare(moduleLabels[b.key]);
       return azSortDir === 'asc' ? cmp : -cmp;
     });
-  }, [azSortDir, isModuleVisible, moduleLabels, searchLower]);
+  }, [azSortDir, isModuleVisible, moduleLabels, searchMatches, t]);
 
   const filteredSystemAdmin = useMemo(
     () =>
       SYSTEM_ADMIN_NAV.filter((item) =>
-        isModuleVisible(item.key) && (!searchLower ? true : moduleLabels[item.key].toLowerCase().includes(searchLower)),
+        isModuleVisible(item.key) &&
+        searchMatches(
+          moduleLabels[item.key],
+          item.key.replace(/-/g, ' '),
+          t(`nav.${item.key}`, { lng: 'en' }),
+          t(`nav.${item.key}`, { lng: 'om' }),
+          t(`nav.${item.key}`, { lng: 'am' }),
+        ),
       ),
-    [isModuleVisible, moduleLabels, searchLower],
+    [isModuleVisible, moduleLabels, searchMatches, t],
   );
 
   const filteredUemsNav = useMemo(
     () =>
       UEMS_EDUCATION_NAV.filter((item) =>
-        isModuleVisible(item.key) && (!searchLower ? true : moduleLabels[item.key].toLowerCase().includes(searchLower)),
+        isModuleVisible(item.key) &&
+        searchMatches(
+          moduleLabels[item.key],
+          item.key.replace(/-/g, ' '),
+          t(`nav.${item.key}`, { lng: 'en' }),
+          t(`nav.${item.key}`, { lng: 'om' }),
+          t(`nav.${item.key}`, { lng: 'am' }),
+        ),
       ),
-    [isModuleVisible, moduleLabels, searchLower],
+    [isModuleVisible, moduleLabels, searchMatches, t],
+  );
+
+  const filteredMasterPlanSections = useMemo(
+    () =>
+      MASTER_PLAN_CATALOG.filter(
+        (sec) =>
+          isModuleVisible(sec.targetModule) &&
+          searchMatches(
+            sec.title,
+            sec.titleOm,
+            sec.titleAm,
+            ...sec.items.map((item) => item.label),
+          ),
+      ),
+    [isModuleVisible, searchMatches],
   );
 
   const appLink: ApplicationLinkConfig = workspace?.appLinkConfig || {
@@ -1718,14 +1776,7 @@ export default function App() {
             </button>
             {(masterPlanExpanded || searchLower.length > 0) && (
               <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-100 bg-slate-50/60 p-1 dark:border-slate-800/80 dark:bg-slate-950/40">
-                {MASTER_PLAN_CATALOG.filter((sec) =>
-                  isModuleVisible(sec.targetModule) &&
-                  (!searchLower
-                    ? true
-                    : `${sec.title} ${sec.titleOm} ${sec.items.map((i) => i.label).join(' ')}`
-                        .toLowerCase()
-                        .includes(searchLower)),
-                ).map((sec) => (
+                {filteredMasterPlanSections.map((sec) => (
                   <button
                     key={sec.sectionNumber}
                     type="button"
