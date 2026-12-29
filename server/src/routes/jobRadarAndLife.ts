@@ -517,11 +517,14 @@ jobRadarAndLifeRouter.post('/job-radar/match', (req, res) => {
       let score = reqSkills.length > 0 ? Math.round((matchedSkills.length / reqSkills.length) * 75) : 35;
       const locMatch = job.workMode === 'remote' || (preferredLocation && job.locationLabel.toLowerCase().includes(preferredLocation));
       if (locMatch) score += 25;
-      const recommendedTracks = SKILL_TO_INCOME_TRACKS.filter((t) =>
-        t.skillsKeywords.some((k) => missingSkills.includes(k)),
-      )
+      const recommendedTracks = SKILL_TO_INCOME_TRACKS.filter((track) => {
+        const trackTerms = track.title.toLowerCase().split(/\\s+/);
+        return trackTerms.some((term: string) =>
+          missingSkills.some((skill) => skill.includes(term) || term.includes(skill)),
+        );
+      })
         .slice(0, 2)
-        .map((t) => t.title);
+        .map((track) => track.title);
       return {
         job,
         score: Math.min(100, score),
