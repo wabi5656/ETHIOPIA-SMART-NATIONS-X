@@ -269,7 +269,7 @@ export const SmartAppDrawer: React.FC<Props> = ({
     setWallpaper(value);
     try { localStorage.setItem('esnx_launcher_wallpaper_v1', value); } catch { /* local storage unavailable */ }
   };
-  const uploadWallpaper = (file?: File) => {
+  const uploadWallpaper = (file?: File | null) => {
     if (!file || !file.type.startsWith('image/')) return;
     if (file.size > 1500000) { window.alert('Please choose an image smaller than 1.5 MB.'); return; }
     const reader = new FileReader();
